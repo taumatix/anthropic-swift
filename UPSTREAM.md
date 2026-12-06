@@ -185,11 +185,9 @@ next stale-list finding is one failing assertion rather than an act of noticing.
 ## How this file is kept honest
 
 `checked` is bumped on every maintenance pass whether or not anything drifted — an unrefreshed
-date cannot be told apart from an unchecked one. The mechanical pins are reported by:
+date cannot be told apart from an unchecked one. A drift check compares the mechanical pins with upstream and reports any that moved.
 
-    /Users/taumatix/bootstrap/bin/check-upstream-drift.py <checkout>
-
-The dated header values have no registry to query, so that tool reports them as `REVIEW` and a
+The dated header values have no registry to query, so that check reports them as `REVIEW` and a
 human checks them against the vendor's docs. On 2026-09-21 that by-hand check is what found both
 betas had gone GA — two days after the dates were first written down, and with the test suite green
 throughout.
