@@ -1,7 +1,5 @@
 # Contributing to Anthropic Swift SDK
 
-Thank you for your interest in contributing! This guide will help you get started.
-
 ## Getting Started
 
 1. Fork the repository
@@ -76,8 +74,8 @@ Follow the 9-step checklist in [CLAUDE.md](CLAUDE.md#checklist-for-adding-a-new-
 
 - Keep PRs focused on a single change
 - Include tests for new functionality
-- Ensure all existing tests pass (`swift test`)
-- Update documentation if behavior changes
+- Run `swift test` and make sure it passes
+- Update the docs if behavior changes
 - Reference any related issues in the PR description
 
 ## Reporting Issues
