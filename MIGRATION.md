@@ -1,8 +1,7 @@
 # Migrating to 1.0
 
 1.0 removes what 0.x deprecated and tightens one safety check. Everything below is a compile error or
-an explicit runtime refusal, never a silent change in what a request sends. Nothing about the wire
-format changed.
+an explicit runtime refusal. What a request sends is unchanged, and so is the wire format.
 
 ## 1. A response that does not say where it came from is refused
 

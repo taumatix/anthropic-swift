@@ -1,7 +1,6 @@
 # Anthropic Swift SDK
 
-A production-quality Swift SDK for the [Anthropic](https://www.anthropic.com) Claude API.
-Supports the Messages, Batches, Models, Files and Skills APIs, and the Admin/Organization API
+A Swift client for the [Anthropic](https://www.anthropic.com) Claude API. It covers the Messages, Batches, Models, Files and Skills APIs, and the Admin/Organization API
 (Workspaces, API Keys, Members, Invites).
 
 > **Wire contracts:** API version `2023-06-01` — current, checked 2026-09-26.
@@ -15,7 +14,7 @@ Supports the Messages, Batches, Models, Files and Skills APIs, and the Admin/Org
 >   before: `created_at` is an RFC 3339 string, not an integer), `upload` takes `expiresInSeconds`,
 >   and `list` pages by `page`/`next_page`.
 >
-> See [UPSTREAM.md](UPSTREAM.md) for the shape-by-shape diff and what was verified when, and
+> See [UPSTREAM.md](UPSTREAM.md) for the shape-by-shape diff and what was checked when, and
 > [ROADMAP.md](ROADMAP.md) for the order.
 
 ## Requirements
@@ -154,8 +153,7 @@ print("Input tokens:", count.inputTokens)
 
 ### Models
 
-`Model` carries the wire ID as a plain string, so any model works — including ones released after
-this SDK version:
+`Model` carries the wire ID as a plain string, so a model released after this SDK version works too:
 
 ```swift
 MessageRequest(model: .claudeOpus55, ...)                 // named constant
@@ -180,15 +178,14 @@ send it and still work until then, and both now warn. Move to `.claudeSonnet55`.
 can reach them.
 
 The Claude 3.x constants (`.claude35Sonnet`, `.claude3Opus`, …) are deprecated: those models are
-retired and the API returns 404 for them. They still compile so existing code isn't broken, but
-each one now warns with its replacement.
+retired and the API returns 404 for them. They still compile, and each one now warns with its replacement.
 
-`.claude4Opus`, `.claude4Sonnet`, and `.claude4Haiku` keep their original 4.5-generation values —
-repointing a name at a newer model would silently change which model your code runs against. Use
+`.claude4Opus`, `.claude4Sonnet`, and `.claude4Haiku` keep their original 4.5-generation values,
+because repointing a name at a newer model would silently change which model your code runs. Use
 the explicitly versioned constants above instead.
 
 ```swift
-// List what the API currently serves — the authoritative answer
+// List what the API currently serves
 for try await model in try await client.models.list() {
     print(model.id, model.displayName)
 }
@@ -390,8 +387,7 @@ either form. A client you supply yourself keeps its own routing and is never rep
 
 ### Where your API key is allowed to go
 
-The SDK authenticates with an `x-api-key` header, so two things about `baseURL` are enforced
-rather than documented:
+The SDK authenticates with an `x-api-key` header, so two things about `baseURL` are enforced:
 
 - **A plaintext `baseURL` is refused.** Anything that is not `https` throws
   `AnthropicError.networkError` with `URLError.appTransportSecurityRequiresSecureConnection`
@@ -399,7 +395,7 @@ rather than documented:
   — because plaintext there does not leave the machine. Matching is exact, so
   `http://localhost.example.com` is refused. If you genuinely have an internal plaintext gateway,
   set `allowsInsecureBaseURL: true` (or `.allowsInsecureBaseURL(true)` on the builder) and your
-  key goes out in the clear, which is the point of having to write it.
+  key goes out in the clear.
   This holds for an `HTTPClient` you supply too: the check runs before any client is handed the
   request. It checks the configured `baseURL`, so a client of yours that routes somewhere else
   should point `baseURL` at where it actually sends.
@@ -495,7 +491,7 @@ the **Integration Tests** job is skipped on every run and every green build you 
 produced against `MockHTTPClient` and a loopback HTTP server. That covers encoding, decoding,
 pagination, retry, error mapping and the SSE parser. It cannot catch a request the API rejects,
 a response shape that changed, or a header this SDK stopped sending — the drift recorded in
-[`UPSTREAM.md`](UPSTREAM.md) is exactly that class of problem. Tracked in
+[`UPSTREAM.md`](UPSTREAM.md) is that class of problem. Tracked in
 [#5](https://github.com/taumatix/anthropic-swift/issues/5); run the live tests yourself with your
 own key if that matters to you.
 

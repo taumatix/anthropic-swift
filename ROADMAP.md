@@ -24,7 +24,7 @@ Found by the 2026-10-26 maintenance pass. `anthropic-sdk-python` went v1.11.0 to
 gained version `2026-10-21` (removes `temperature`/`top_p`/`top_k`; Admin field renames). This SDK
 still sends `2023-06-01`, so nothing is broken, but the new surface is unread. Read the v2.x release
 notes, list new API surface, and decide whether `ClientConfiguration` should allow opting into
-`2026-10-21` (additive; keep `2023-06-01` the default until a major bump). Then drop this entry.
+`2026-10-21` (keep `2023-06-01` the default until a major bump). Then drop this entry.
 
 ## Skill version create and delete are untested against the real API
 
@@ -110,9 +110,9 @@ human reading docs once a pass. That worked — the 2026-09-21 pass found both b
 it worked because a person went looking, two days after the dates were first written down. The tests
 assert what this SDK sends, not what the API still honours, and they were green throughout.
 
-**Why it is not simply fixed:** the check has to reach the real API, and that needs a key. This
-is precisely the case the doctrine calls awkward rather than impossible — "it needs auth" is the
-reason to spend the effort, not the excuse for leaving the SDK's riskiest contract untested.
+**Why it is not simply fixed:** the check has to reach the real API, and that needs a key. The
+SDK's riskiest contract is the one with no test against the real API, and "it needs auth" does not
+change that.
 
 **Shape:** a gated live test that sends the minimal request each dated contract guards and asserts
 the response is neither a beta-rejection nor a shape this SDK cannot decode, skipped with a loud
@@ -134,9 +134,9 @@ because a live test that runs only on merge tells you after the fact.
 the cost is autocomplete and discoverability, which is why this sits below the beta headers.
 A model that is *retired*, though, stays in the list looking supported.
 
-**It already happened, and worse than "costs autocomplete" predicted.** On 2026-09-24 the docs'
+**It already happened, and it cost more than autocomplete.** On 2026-09-24 the docs'
 comparison table listed four current models and this SDK knew two of them; `claude-fable-5-1` and
-`claude-opus-5-5` were both absent. Worse than the missing constants: `claudeFable5`'s and
+`claude-opus-5-5` were both absent. Beyond the missing constants, `claudeFable5`'s and
 `claudeOpus5`'s doc comments still called them "the most capable widely released model" and "the
 current Opus" while the same page filed both under *legacy*. So autocomplete steered callers to
 superseded models and the documentation agreed with it. Fixed by hand that day, with
@@ -179,10 +179,9 @@ the same shape as the drift problem it exists to catch.
 
 ## Streaming, retries, and the things a client needs under load
 
-**Today:** to be filled in from the code rather than guessed. The three entries above came from
+**Today:** to be filled in from the code. The three entries above came from
 `UPSTREAM.md` work on 2026-09-19 and are what is *known* to limit deployments; this repo has not
 yet had a roadmap pass that read the source properly.
 
 **Shape:** the next roadmap pass reads `Sources/Anthropic` — retry policy, backoff, streaming
 backpressure, cancellation, error typing — and replaces this placeholder with real entries.
-An entry written from the code is worth more than one guessed before reading it.
