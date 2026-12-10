@@ -11,10 +11,9 @@ Documentation: https://anthropic-swift.taumatix.dev
 >   field the API has never returned, so every `client.skills` call failed; if you are on `0.2.0`
 >   or earlier, Skills does not work at all. `Skill.name` still compiles, deprecated, and now
 >   returns `displayName`.
-> - **Files still sends `files-api-2025-04-14`**, checked 2026-10-09. The header is optional now and
->   sending it is harmless; `FileObject` decodes the documented `FileMetadata` body (it could not
->   before: `created_at` is an RFC 3339 string, not an integer), `upload` takes `expiresInSeconds`,
->   and `list` pages by `page`/`next_page`.
+> - **The Files fix is not yet released.** In `0.12.0`, `upload`, `get`, `list` and `delete`
+>   throw `decodingError`. On `main`, `FileObject` decodes the documented `FileMetadata` body, no
+>   beta header is sent, `upload` takes `expiresInSeconds`, and `list` pages by `page`/`next_page`.
 >
 > See [UPSTREAM.md](UPSTREAM.md) for the shape-by-shape diff and what was checked when, and
 > [ROADMAP.md](ROADMAP.md) for the order.
@@ -122,7 +121,7 @@ let weatherTool = Tool(
     name: "get_weather",
     description: "Get the current weather for a location",
     inputSchema: .object(properties: [
-        "location": .string(description: "City name")
+        "location": .string(enumValues: nil, description: "City name")
     ], required: ["location"])
 )
 
@@ -226,6 +225,9 @@ for try await result in client.batches.results(id: current.id) {
 
 ### Files (Beta)
 
+Not yet released: the example below needs `main`. In `0.12.0` these calls fail and
+`expiresInSeconds` does not exist.
+
 ```swift
 // Upload a file
 let data = try Data(contentsOf: URL(fileURLWithPath: "document.pdf"))
@@ -321,7 +323,7 @@ The Admin API requires a separate admin API key:
 ```swift
 let client = AnthropicClient(
     apiKey: "sk-ant-...",
-    options: ClientOptions().adminAPIKey("sk-ant-admin-...")
+    options: ClientOptions(apiKey: "sk-ant-...").adminAPIKey("sk-ant-admin-...")
 )
 
 // List workspaces
@@ -337,7 +339,9 @@ for try await key in try await client.admin.apiKeys.list() {
 
 ## Error Handling
 
-All errors are instances of `AnthropicError`:
+Most failures are thrown as `AnthropicError`. Three are not: `CancellationError` when a task is
+cancelled during a retry delay, `DecodingError` from `batches.results`, and file-system errors from
+`SkillFile.directory(at:)`.
 
 ```swift
 do {

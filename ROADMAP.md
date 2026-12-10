@@ -10,6 +10,60 @@ API (no key on the build host). `Tests/AnthropicTests/Integration/README.md` is 
 Ordered by how much each entry limits real deployments, not by how interesting it is to build.
 Each entry says what breaks today, so it can be judged on its own.
 
+## Release the Files and Admin fixes: v0.12.0 fails on documented responses
+
+**Today:** in v0.12.0, `files.get`, `files.delete` and `admin.invites.delete` throw `decodingError`
+on the documented response bodies (reproduced with a mock). `upload` and `list` decode the same
+object (read), so an upload stores the file and then throws. `admin.members` calls
+`/v1/organizations/members`, which the reference does not have (path reproduced; reference read).
+Fixed on `main`, unreleased, and not confirmed against the live API. `Anthropic.version` also reports
+`0.8.0` in v0.12.0 (reproduced), and that release is MIT while `main` is Apache-2.0.
+
+**Shape:** the fixes are due to ship in 1.0.0, which waits on the live run above. If that run is not
+imminent, backport them to a 0.12.x release.
+
+## Leaving a stream early does not stop the request
+
+**Today:** after `break` out of `messages.stream(...)` or `textStream`, or after cancelling the
+consuming task, the transport stream is not terminated, so the SDK keeps reading the reply to its end.
+Reproduced on v0.12.0 with a mock stream handler; the streaming code is the same on `main`. By reading:
+the `Task`s in `SSEParser.parse` and `textStream` set no `onTermination`. `batches.results` is built
+the same way.
+
+**Shape:** cancel each task from its continuation's `onTermination`, with a loopback test that asserts
+the connection closes.
+
+## `toolChoice: .none` sends nothing
+
+**Today:** `toolChoice` is `ToolChoice?`, so `.none` means `Optional.none` and the request has no
+`tool_choice`; the model may then call a tool the caller meant to forbid. Reproduced by encoding the
+request. `ToolChoice.none` works.
+
+**Shape:** add an unambiguous spelling such as `ToolChoice.disabled`, and say so on the `none` case.
+
+## `AnyJSONValue` silently encodes ordinary collections as `null`
+
+**Today:** `AnyJSONValue(["a": "b"])` in a `toolUse` input encodes as `null`. Reproduced by encoding
+the request. Only `[String: AnyJSONValue]` and `[AnyJSONValue]` are handled; everything else falls to
+`encodeNil`.
+
+**Shape:** encode other arrays and dictionaries, and throw on a value that cannot be encoded.
+
+## `RetryPolicy.Strategy.none` still retries
+
+**Today:** the strategy is documented as "No retries are performed", but with it and the default
+`maxRetries` a 500 was requested 3 times, with no delay. Reproduced with a mock.
+
+**Shape:** `shouldRetry` returns `false` for `.none`.
+
+## `Retry-After` is read in lower case only
+
+**Today:** a 429 carrying `Retry-After` gives `rateLimited(retryAfter: nil)` and the normal backoff;
+`retry-after` is honoured. Reproduced against a loopback server, unary and streaming. Matters behind a
+proxy that capitalises header names.
+
+**Shape:** match header names case-insensitively in `HTTPResponse.retryAfter` and `requestID`.
+
 ## Nothing bounds a whole request
 
 `ClientConfiguration.timeout` is `URLRequest.timeoutInterval`, which bounds the gap between packets
