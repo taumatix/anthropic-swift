@@ -150,7 +150,7 @@
 <h2 id="retries">Retries</h2>
 <p>Non-streaming requests, including <code>POST</code>s, are retried on HTTP 429, 500, 502, 503 and 529. The delay starts at 0.5 seconds and doubles, up to 30 seconds. A 429 with a <code>retry-after</code> header waits that long instead.</p>
 <p>Not retried: network failures, timeouts, <code>messages.stream</code> and <code>batches.results</code>.</p>
-<p>To turn retries off, set <code>maxRetries</code> to <code>0</code>. In 0.12.0, <code>RetryPolicy.Strategy.none</code> does not do that: it retries at once, with no delay.</p>
+<p>To turn retries off, set <code>maxRetries</code> to <code>0</code>. In 0.13.0, <code>RetryPolicy.Strategy.none</code> does not do that: it retries at once, with no delay.</p>
 <p>The <code>retry-after</code> header is matched in lower case only. A proxy that sends <code>Retry-After</code> is ignored: the normal backoff applies and <code>rateLimited</code> carries <code>nil</code>.</p>
 <h2 id="errors">Errors</h2>
 <div class="table-wrap"><table>
@@ -206,7 +206,7 @@
 <p>Three things can reach your <code>catch</code> as another type: <code>CancellationError</code> when a task is cancelled during a retry delay, <code>DecodingError</code> from <code>batches.results</code>, and a file-system error from <code>SkillFile.directory(at:)</code>.</p>
 <p><code>apiError</code> does not carry the HTTP status or the request ID. 401, 403 and 429 do not carry the API's message.</p>
 <h2 id="pagination">Pagination</h2>
-<p><code>list</code> returns a <code>Page</code>. Iterating it fetches later pages as needed. In 0.12.0, later pages of models, batches and admin lists use the server's default page size, whatever <code>limit</code> you passed. Skills keeps <code>limit</code> and <code>source</code>.</p>
+<p><code>list</code> returns a <code>Page</code>. Iterating it fetches later pages as needed. In 0.13.0, later pages of models and batches use the server's default page size, whatever <code>limit</code> you passed. Skills keeps <code>limit</code> and <code>source</code>.</p>
 <h2 id="model-constants">Model constants</h2>
 <p>A <code>Model</code> is a string, so a model newer than the SDK works as a literal: <code>model: &quot;claude-some-future-model&quot;</code>. <code>models.list()</code> returns what the API serves today.</p>
 <div class="table-wrap"><table>
@@ -217,6 +217,10 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>.claudeFable52</code></td>
+<td><code>claude-fable-5-2</code></td>
+</tr>
 <tr>
 <td><code>.claudeFable51</code></td>
 <td><code>claude-fable-5-1</code></td>
@@ -250,12 +254,16 @@
 <td><code>claude-sonnet-4-6</code></td>
 </tr>
 <tr>
+<td><code>.claudeHaiku55</code></td>
+<td><code>claude-haiku-5-5</code></td>
+</tr>
+<tr>
 <td><code>.claudeHaiku45</code></td>
 <td><code>claude-haiku-4-5</code></td>
 </tr>
 <tr>
-<td><code>.claudeMythos51</code>, <code>.claudeMythos5</code></td>
-<td><code>claude-mythos-5-1</code>, <code>claude-mythos-5</code> (invitation only)</td>
+<td><code>.claudeMythos52</code>, <code>.claudeMythos51</code>, <code>.claudeMythos5</code></td>
+<td><code>claude-mythos-5-2</code>, <code>claude-mythos-5-1</code>, <code>claude-mythos-5</code> (invitation only)</td>
 </tr>
 </tbody>
 </table></div>

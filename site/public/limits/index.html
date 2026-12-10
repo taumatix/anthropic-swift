@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Limits and stability | anthropic-swift</title>
-  <meta name="description" content="What is broken or missing in 0.12.0, and what 1.0 changes.">
+  <meta name="description" content="What is missing or untested in 0.13.0, and what 1.0 changes.">
   <link rel="canonical" href="https://anthropic-swift.taumatix.dev/limits/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -58,43 +58,17 @@
   </aside>
   <article class="content">
     <h1>Limits and stability</h1>
-    <nav class="toc" aria-label="On this page"><a href="#broken-in-0120">Broken in 0.12.0</a><a href="#missing-in-0120">Missing in 0.12.0</a><a href="#behaviour-to-plan-around">Behaviour to plan around</a><a href="#how-it-is-tested">How it is tested</a><a href="#versions">Versions</a><a href="#what-10-changes">What 1.0 changes</a><a href="#licence">Licence</a></nav>
-    <p>This page describes 0.12.0, the latest release.</p>
-<h2 id="broken-in-0120">Broken in 0.12.0</h2>
-<p>These were found by comparing the code with Anthropic's API reference. They have not been run against the live API.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Call</th>
-<th>What happens</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>files.upload</code>, <code>files.get</code>, <code>files.list</code></td>
-<td>Throws <code>decodingError</code>. An upload has already stored the file by then.</td>
-</tr>
-<tr>
-<td><code>files.delete</code></td>
-<td>Throws <code>decodingError</code> after the file is deleted.</td>
-</tr>
-<tr>
-<td><code>admin.invites.delete</code></td>
-<td>Throws <code>decodingError</code> after the invite is deleted.</td>
-</tr>
-<tr>
-<td><code>admin.members</code></td>
-<td>Calls <code>/v1/organizations/members</code>. The reference has <code>/v1/organizations/users</code>.</td>
-</tr>
-</tbody>
-</table></div>
-<p><code>files.download</code> is not affected. Fixes for all of these are on the main branch and are not yet released.</p>
-<p>Also in 0.12.0, <code>Anthropic.version</code> returns <code>&quot;0.8.0&quot;</code>.</p>
-<h2 id="missing-in-0120">Missing in 0.12.0</h2>
+    <nav class="toc" aria-label="On this page"><a href="#not-checked-against-the-live-api">Not checked against the live API</a><a href="#missing">Missing</a><a href="#behaviour-to-plan-around">Behaviour to plan around</a><a href="#upgrading-from-0120">Upgrading from 0.12.0</a><a href="#versions">Versions</a><a href="#what-10-changes">What 1.0 changes</a><a href="#licence">Licence</a></nav>
+    <p>This page describes 0.13.0, the latest release.</p>
+<h2 id="not-checked-against-the-live-api">Not checked against the live API</h2>
+<p>The request and response shapes for Files, Skill versions, the Admin API and the newer <code>MessageRequest</code> fields come from Anthropic's API reference. The tests run against a mock client and a local HTTP server and do not call <code>api.anthropic.com</code>, so a request the API would reject, or a response whose shape has changed, can pass them. The repository has live tests you can run with your own key:</p>
+<pre><code class="language-sh">ANTHROPIC_API_KEY=sk-ant-... swift test --filter Live
+</code></pre>
+<p><a href="https://github.com/taumatix/anthropic-swift/blob/main/UPSTREAM.md">UPSTREAM.md</a> records the API version and documentation the library was checked against, with dates.</p>
+<h2 id="missing">Missing</h2>
 <ul>
-<li>Requesting extended thinking, prompt caching, structured output, effort or a service tier. <code>MessageRequest</code> has no field for them, and there is no way to add arbitrary body fields short of a custom transport.</li>
 <li>Server tools such as web search. <code>Tool</code> describes only tools your code runs.</li>
-<li>Skill versions.</li>
+<li><code>cache_control</code> on individual content or system blocks. It can be set on the request and on a tool.</li>
 <li>Claude on Amazon Bedrock or Google Vertex AI.</li>
 <li>Linux.</li>
 </ul>
@@ -104,13 +78,11 @@
 <li>Leaving a stream early does not close the connection, and a stream cut short can end without an error. See <a href="/messages/#streaming">Streaming</a>.</li>
 <li>Streams are not retried, and <code>RetryPolicy.Strategy.none</code> still retries. See <a href="/reference/#retries">Retries</a>.</li>
 </ul>
-<h2 id="how-it-is-tested">How it is tested</h2>
-<p>The tests run against a mock client and a local HTTP server. They do not call <code>api.anthropic.com</code>, so a request the API would reject, or a response whose shape has changed, can pass them. The repository has live tests you can run with your own key:</p>
-<pre><code class="language-sh">ANTHROPIC_API_KEY=sk-ant-... swift test --filter Live
-</code></pre>
-<p><a href="https://github.com/taumatix/anthropic-swift/blob/main/UPSTREAM.md">UPSTREAM.md</a> records the API version and documentation the library was checked against, with dates.</p>
+<h2 id="upgrading-from-0120">Upgrading from 0.12.0</h2>
+<p>In 0.12.0, <code>files.upload</code>, <code>get</code>, <code>list</code> and <code>delete</code> and <code>admin.invites.delete</code> throw <code>decodingError</code>, and <code>admin.members</code> calls a path the API does not have.</p>
+<p>Calls written for 0.12.0 compile unchanged. Code that stores an Admin <code>list</code> method, <code>files.upload</code> or a request initializer as a function value needs updating, because they gained parameters with defaults.</p>
 <h2 id="versions">Versions</h2>
-<p>The library is in beta. Before 1.0, a minor release may change the API. <code>from: &quot;0.12.0&quot;</code> accepts later 0.x releases and not 1.0; use <code>exact: &quot;0.12.0&quot;</code> to stay on this one. The <a href="https://github.com/taumatix/anthropic-swift/blob/main/CHANGELOG.md">changelog</a> lists each change.</p>
+<p>The library is in beta. Before 1.0, a minor release may change the API. <code>from: &quot;0.13.0&quot;</code> accepts later 0.x releases and not 1.0; use <code>exact: &quot;0.13.0&quot;</code> to stay on this one. The <a href="https://github.com/taumatix/anthropic-swift/blob/main/CHANGELOG.md">changelog</a> lists each change.</p>
 <h2 id="what-10-changes">What 1.0 changes</h2>
 <p>1.0 is not yet released. It will:</p>
 <ul>
@@ -120,7 +92,7 @@
 </ul>
 <p><a href="https://github.com/taumatix/anthropic-swift/blob/main/MIGRATION.md">MIGRATION.md</a> has the replacements.</p>
 <h2 id="licence">Licence</h2>
-<p>0.12.0 and earlier releases are under the MIT licence. The main branch, and releases from it, are Apache-2.0.</p>
+<p>0.13.0 is Apache-2.0. 0.12.0 and earlier releases are under the MIT licence.</p>
 
     <nav class="pager" aria-label="Pages">
       <span><a href="/reference/">&larr; Reference</a></span>

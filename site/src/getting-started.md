@@ -21,7 +21,7 @@ let package = Package(
     name: "HelloClaude",
     platforms: [.macOS(.v13)],
     dependencies: [
-        .package(url: "https://github.com/taumatix/anthropic-swift", from: "0.12.0"),
+        .package(url: "https://github.com/taumatix/anthropic-swift", from: "0.13.0"),
     ],
     targets: [
         .executableTarget(name: "HelloClaude", dependencies: [

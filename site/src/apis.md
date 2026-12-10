@@ -7,7 +7,7 @@ A batch runs many message requests asynchronously. Give each one a `customId`, w
 ```swift include=Tests/AnthropicTests/Site/SiteSnippetTests.swift#batch
 ```
 
-`batches` also has `list`, `cancel(id:)` and `delete(id:)`. In 0.12.0, a result type the SDK does not recognise is reported as `.canceled`, and an undecodable line throws a plain `DecodingError`.
+`batches` also has `list`, `cancel(id:)` and `delete(id:)`. In 0.13.0, a result type the SDK does not recognise is reported as `.canceled`, and an undecodable line throws a plain `DecodingError`.
 
 ## List models
 
@@ -32,13 +32,13 @@ The Admin API needs an admin key, set with `adminAPIKey`. The SDK uses it for ev
 ```swift include=Tests/AnthropicTests/Site/SiteSnippetTests.swift#admin
 ```
 
-| Service | Calls in 0.12.0 |
+| Service | Calls |
 |---|---|
 | `admin.workspaces` | `list`, `get`, `create`, `archive` |
 | `admin.apiKeys` | `list`, `get` |
-| `admin.invites` | `list`, `get`, `create`. `delete` sends the request, then throws a decoding error |
-| `admin.members` | `list`, `update` and `delete` call a path that is not in Anthropic's reference |
+| `admin.invites` | `list`, `get`, `create`, `delete` |
+| `admin.members` | `list`, `update`, `delete` |
 
 ## Files
 
-Do not use `client.files` in 0.12.0, apart from `download(id:)`. See [what is broken](/limits/#broken-in-0120).
+`client.files` has `upload` (with an optional `expiresInSeconds`), `list`, `get`, `delete` and `download`. Use 0.13.0 or later: in 0.12.0 these calls throw, apart from `download(id:)`.

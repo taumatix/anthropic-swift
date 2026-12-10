@@ -35,7 +35,7 @@ Non-streaming requests, including `POST`s, are retried on HTTP 429, 500, 502, 50
 
 Not retried: network failures, timeouts, `messages.stream` and `batches.results`.
 
-To turn retries off, set `maxRetries` to `0`. In 0.12.0, `RetryPolicy.Strategy.none` does not do that: it retries at once, with no delay.
+To turn retries off, set `maxRetries` to `0`. In 0.13.0, `RetryPolicy.Strategy.none` does not do that: it retries at once, with no delay.
 
 The `retry-after` header is matched in lower case only. A proxy that sends `Retry-After` is ignored: the normal backoff applies and `rateLimited` carries `nil`.
 
@@ -60,7 +60,7 @@ Three things can reach your `catch` as another type: `CancellationError` when a 
 
 ## Pagination
 
-`list` returns a `Page`. Iterating it fetches later pages as needed. In 0.12.0, later pages of models, batches and admin lists use the server's default page size, whatever `limit` you passed. Skills keeps `limit` and `source`.
+`list` returns a `Page`. Iterating it fetches later pages as needed. In 0.13.0, later pages of models and batches use the server's default page size, whatever `limit` you passed. Skills keeps `limit` and `source`.
 
 ## Model constants
 
@@ -68,6 +68,7 @@ A `Model` is a string, so a model newer than the SDK works as a literal: `model:
 
 | Constant | Model ID |
 |---|---|
+| `.claudeFable52` | `claude-fable-5-2` |
 | `.claudeFable51` | `claude-fable-5-1` |
 | `.claudeFable5` | `claude-fable-5` |
 | `.claudeOpus55` | `claude-opus-5-5` |
@@ -76,7 +77,8 @@ A `Model` is a string, so a model newer than the SDK works as a literal: `model:
 | `.claudeSonnet55` | `claude-sonnet-5-5` |
 | `.claudeSonnet5` | `claude-sonnet-5` |
 | `.claudeSonnet46` | `claude-sonnet-4-6` |
+| `.claudeHaiku55` | `claude-haiku-5-5` |
 | `.claudeHaiku45` | `claude-haiku-4-5` |
-| `.claudeMythos51`, `.claudeMythos5` | `claude-mythos-5-1`, `claude-mythos-5` (invitation only) |
+| `.claudeMythos52`, `.claudeMythos51`, `.claudeMythos5` | `claude-mythos-5-2`, `claude-mythos-5-1`, `claude-mythos-5` (invitation only) |
 
 `.claudeSonnet45` and `.claude4Sonnet` send `claude-sonnet-4-5`, which Anthropic set to retire on 2026-11-30. Move to `.claudeSonnet55`. The Claude 3 constants name retired models and fail at run time. All of these produce deprecation warnings. `.claude4Opus` and `.claude4Haiku` still send 4.5-generation models.

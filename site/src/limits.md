@@ -1,25 +1,19 @@
-This page describes 0.12.0, the latest release.
+This page describes 0.13.0, the latest release.
 
-## Broken in 0.12.0
+## Not checked against the live API
 
-These were found by comparing the code with Anthropic's API reference. They have not been run against the live API.
+The request and response shapes for Files, Skill versions, the Admin API and the newer `MessageRequest` fields come from Anthropic's API reference. The tests run against a mock client and a local HTTP server and do not call `api.anthropic.com`, so a request the API would reject, or a response whose shape has changed, can pass them. The repository has live tests you can run with your own key:
 
-| Call | What happens |
-|---|---|
-| `files.upload`, `files.get`, `files.list` | Throws `decodingError`. An upload has already stored the file by then. |
-| `files.delete` | Throws `decodingError` after the file is deleted. |
-| `admin.invites.delete` | Throws `decodingError` after the invite is deleted. |
-| `admin.members` | Calls `/v1/organizations/members`. The reference has `/v1/organizations/users`. |
+```sh
+ANTHROPIC_API_KEY=sk-ant-... swift test --filter Live
+```
 
-`files.download` is not affected. Fixes for all of these are on the main branch and are not yet released.
+[UPSTREAM.md](https://github.com/taumatix/anthropic-swift/blob/main/UPSTREAM.md) records the API version and documentation the library was checked against, with dates.
 
-Also in 0.12.0, `Anthropic.version` returns `"0.8.0"`.
+## Missing
 
-## Missing in 0.12.0
-
-- Requesting extended thinking, prompt caching, structured output, effort or a service tier. `MessageRequest` has no field for them, and there is no way to add arbitrary body fields short of a custom transport.
 - Server tools such as web search. `Tool` describes only tools your code runs.
-- Skill versions.
+- `cache_control` on individual content or system blocks. It can be set on the request and on a tool.
 - Claude on Amazon Bedrock or Google Vertex AI.
 - Linux.
 
@@ -30,19 +24,15 @@ Thinking blocks in a non-streaming reply are decoded, but you cannot send them b
 - Leaving a stream early does not close the connection, and a stream cut short can end without an error. See [Streaming](/messages/#streaming).
 - Streams are not retried, and `RetryPolicy.Strategy.none` still retries. See [Retries](/reference/#retries).
 
-## How it is tested
+## Upgrading from 0.12.0
 
-The tests run against a mock client and a local HTTP server. They do not call `api.anthropic.com`, so a request the API would reject, or a response whose shape has changed, can pass them. The repository has live tests you can run with your own key:
+In 0.12.0, `files.upload`, `get`, `list` and `delete` and `admin.invites.delete` throw `decodingError`, and `admin.members` calls a path the API does not have.
 
-```sh
-ANTHROPIC_API_KEY=sk-ant-... swift test --filter Live
-```
-
-[UPSTREAM.md](https://github.com/taumatix/anthropic-swift/blob/main/UPSTREAM.md) records the API version and documentation the library was checked against, with dates.
+Calls written for 0.12.0 compile unchanged. Code that stores an Admin `list` method, `files.upload` or a request initializer as a function value needs updating, because they gained parameters with defaults.
 
 ## Versions
 
-The library is in beta. Before 1.0, a minor release may change the API. `from: "0.12.0"` accepts later 0.x releases and not 1.0; use `exact: "0.12.0"` to stay on this one. The [changelog](https://github.com/taumatix/anthropic-swift/blob/main/CHANGELOG.md) lists each change.
+The library is in beta. Before 1.0, a minor release may change the API. `from: "0.13.0"` accepts later 0.x releases and not 1.0; use `exact: "0.13.0"` to stay on this one. The [changelog](https://github.com/taumatix/anthropic-swift/blob/main/CHANGELOG.md) lists each change.
 
 ## What 1.0 changes
 
@@ -56,4 +46,4 @@ The library is in beta. Before 1.0, a minor release may change the API. `from: "
 
 ## Licence
 
-0.12.0 and earlier releases are under the MIT licence. The main branch, and releases from it, are Apache-2.0.
+0.13.0 is Apache-2.0. 0.12.0 and earlier releases are under the MIT licence.

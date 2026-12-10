@@ -51,7 +51,7 @@
         <a class="btn primary" href="/getting-started/">Getting started</a>
         <a class="btn" href="https://github.com/taumatix/anthropic-swift">Source on GitHub</a>
       </div>
-      <div class="install-chip mono"><span class="prompt">$</span> .package(url: &#34;https://github.com/taumatix/anthropic-swift&#34;, from: &#34;0.12.0&#34;)</div>
+      <div class="install-chip mono"><span class="prompt">$</span> .package(url: &#34;https://github.com/taumatix/anthropic-swift&#34;, from: &#34;0.13.0&#34;)</div>
     </div>
     <img class="hero-logo" src="/assets/logo.png" width="360" height="360" alt="Taumatix logo: a robot at the centre of a circuit, with language logos around it">
   </div>
@@ -60,7 +60,7 @@
   <div class="wrap content">
 <h2 id="what-it-is-for">What it is for</h2>
 <p>This library gives a macOS or iOS app, or a Swift command-line tool, typed requests and responses for the Claude API, so you do not write the HTTP, JSON and server-sent-event handling yourself.</p>
-<p>It covers Messages (including streaming, tool use and token counting), Message Batches, Models, Skills, Files and part of the Admin API. The latest release is 0.12.0, and its Files calls and some Admin calls <a href="/limits/#broken-in-0120">do not work</a>.</p>
+<p>It covers Messages (including streaming, tool use and token counting), Message Batches, Models, Skills, Files and part of the Admin API. The latest release is 0.13.0.</p>
 <h2 id="a-conversation">A conversation</h2>
 <p><code>client</code> is an <code>AnthropicClient(apiKey:)</code>.</p>
 <pre><code class="language-swift">var history: [MessageParam] = [.user(&quot;What is the capital of France?&quot;)]
@@ -98,7 +98,7 @@ print(&quot;The next turn is&quot;, count.inputTokens, &quot;input tokens&quot;)
 <p><a href="/getting-started/">Getting started</a> takes you from an empty folder to a running program.</p>
 <h2 id="what-it-does-not-do">What it does not do</h2>
 <ul>
-<li>Version 0.12.0 cannot request extended thinking, prompt caching or structured output.</li>
+<li>It has no server tools such as web search.</li>
 <li>It does not run your tools. Your code reads the call and sends the result back, as in <a href="/messages/#tool-use">the tool loop</a>.</li>
 <li>It has no support for Claude on Amazon Bedrock or Google Vertex AI.</li>
 <li>It supports Apple platforms only. Linux is not supported.</li>
@@ -116,7 +116,7 @@ print(&quot;The next turn is&quot;, count.inputTokens, &quot;input tokens&quot;)
       <article class="card"><div class="card-top"><h3><a href="/apis/">Batches, models, skills and admin</a></h3></div><p>The rest of the API, one task at a time.</p></article>
       <article class="card"><div class="card-top"><h3><a href="/testing/">Testing your code</a></h3></div><p>Mock the network, replay streams, or wrap the transport.</p></article>
       <article class="card"><div class="card-top"><h3><a href="/reference/">Reference</a></h3></div><p>Configuration, API key handling, retries, errors and model constants.</p></article>
-      <article class="card"><div class="card-top"><h3><a href="/limits/">Limits and stability</a></h3></div><p>What is broken or missing in 0.12.0, and what 1.0 changes.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/limits/">Limits and stability</a></h3></div><p>What is missing or untested in 0.13.0, and what 1.0 changes.</p></article>
       </div>
   </div>
 </section>

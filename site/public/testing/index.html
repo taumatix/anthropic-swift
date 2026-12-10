@@ -87,7 +87,7 @@
 }
 </code></pre>
 <p>The test file imports <code>Anthropic</code>, <code>AnthropicTestSupport</code> and <code>XCTest</code>.</p>
-<p><code>MockResponses</code> holds canned response bodies. In 0.12.0 the ones for files do not match what the API documents, so do not take them as proof that a files call works.</p>
+<p><code>MockResponses</code> holds canned response bodies, written from Anthropic's reference pages and not recorded from the API.</p>
 <h2 id="streams">Streams</h2>
 <p>Set <code>streamHandler</code> and feed it a fixture from <code>SSEFixtures</code> (<code>basicMessageStream</code>, <code>toolUseStream</code> or <code>errorStream</code>), or your own server-sent events.</p>
 <pre><code class="language-swift">let mock = MockHTTPClient()
@@ -105,7 +105,7 @@ let response = try await client.messages.stream(
 XCTAssertEqual(response.textContent, &quot;Hello!&quot;)
 </code></pre>
 <h2 id="response-origin">Response origin</h2>
-<p>The SDK refuses a response that came from somewhere other than <code>baseURL</code>. A mock reports no origin, which 0.12.0 lets through. To test the check, set one with <code>MockHTTPClient(responseURL:)</code>.</p>
+<p>The SDK refuses a response that came from somewhere other than <code>baseURL</code>. A mock reports no origin, which 0.13.0 lets through. To test the check, set one with <code>MockHTTPClient(responseURL:)</code>.</p>
 <h2 id="wrap-or-replace-the-transport">Wrap or replace the transport</h2>
 <p>Everything goes through the <code>HTTPClient</code> protocol. Conform to it to log, add metrics, or use your own networking. This wrapper logs each request and keeps the standard transport underneath:</p>
 <pre><code class="language-swift">struct LoggingHTTPClient: HTTPClient {
@@ -136,7 +136,7 @@ XCTAssertEqual(response.textContent, &quot;Hello!&quot;)
 <li>Set <code>url</code> on every <code>HTTPResponse</code> to where it came from.</li>
 <li>Implement <code>stream(_:validatingResponseFrom:)</code>, and call <code>validate</code> with the response's URL before yielding any bytes.</li>
 </ul>
-<p>0.12.0 accepts a client that does neither, but then it cannot check where your responses came from. <a href="/limits/#what-10-changes">1.0 requires both</a>.</p>
+<p>0.13.0 accepts a client that does neither, but then it cannot check where your responses came from. <a href="/limits/#what-10-changes">1.0 requires both</a>.</p>
 <p>If you only need a custom <code>URLSession</code>, for certificate pinning or a proxy, pass <code>URLSessionHTTPClient(session:)</code>. The SDK keeps your session when <code>baseURL</code> changes.</p>
 
     <nav class="pager" aria-label="Pages">

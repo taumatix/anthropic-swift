@@ -10,7 +10,7 @@ import Foundation
 /// ```
 public enum Anthropic {
     /// The current SDK version.
-    public static let version = "0.12.0"
+    public static let version = "0.13.0"
 
     // MARK: - Type Aliases
     public typealias Client = AnthropicClient
