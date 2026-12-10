@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testing your code | anthropic-swift</title>
+  <meta name="description" content="Mock the network, replay streams, or wrap the transport.">
+  <link rel="canonical" href="https://anthropic-swift.taumatix.dev/testing/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="anthropic-swift">
+  <meta property="og:description" content="A Swift client for the Anthropic Claude API: messages, streaming, tool use, batches, models, skills and the admin API.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://anthropic-swift.taumatix.dev/testing/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      anthropic-swift <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/messages/">Messages, streaming and tools</a>
+      <a href="/reference/">Reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/anthropic-swift">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Getting started</a></li>
+        <li><a href="/messages/">Messages, streaming and tools</a></li>
+        <li><a href="/apis/">Batches, models, skills and admin</a></li>
+        <li><a href="/testing/" aria-current="page">Testing your code</a></li>
+        <li><a href="/reference/">Reference</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Testing your code</h1>
+    <nav class="toc" aria-label="On this page"><a href="#a-mock-client">A mock client</a><a href="#streams">Streams</a><a href="#response-origin">Response origin</a><a href="#wrap-or-replace-the-transport">Wrap or replace the transport</a></nav>
+    <h2 id="a-mock-client">A mock client</h2>
+<p>The package has a second product, <code>AnthropicTestSupport</code>. Add it to your test target:</p>
+<pre><code class="language-swift">.testTarget(name: &quot;MyAppTests&quot;, dependencies: [
+    .product(name: &quot;AnthropicTestSupport&quot;, package: &quot;anthropic-swift&quot;),
+])
+</code></pre>
+<p><code>MockHTTPClient</code> answers requests from a closure and records them, so no test touches the network or needs a key.</p>
+<pre><code class="language-swift">final class WeatherSummaryTests: XCTestCase {
+    func testSummaryComesFromTheModel() async throws {
+        let mock = MockHTTPClient()
+        mock.handler = { request in
+            XCTAssertEqual(request.path, &quot;/v1/messages&quot;)
+            return HTTPResponse(statusCode: 200, body: MockResponses.singleMessage)
+        }
+        let client = AnthropicClient(
+            configuration: ClientConfiguration(apiKey: &quot;test&quot;, httpClient: mock)
+        )
+
+        let response = try await client.messages.create(
+            MessageRequest(model: .claudeSonnet55, messages: [.user(&quot;Hi&quot;)], maxTokens: 100)
+        )
+
+        XCTAssertEqual(response.id, &quot;msg_01XFDUDYJgAACzvnptvVoYEL&quot;)
+        XCTAssertEqual(mock.recordedRequests.count, 1)
+    }
+}
+</code></pre>
+<p>The test file imports <code>Anthropic</code>, <code>AnthropicTestSupport</code> and <code>XCTest</code>.</p>
+<p><code>MockResponses</code> holds canned response bodies. In 0.12.0 the ones for files do not match what the API documents, so do not take them as proof that a files call works.</p>
+<h2 id="streams">Streams</h2>
+<p>Set <code>streamHandler</code> and feed it a fixture from <code>SSEFixtures</code> (<code>basicMessageStream</code>, <code>toolUseStream</code> or <code>errorStream</code>), or your own server-sent events.</p>
+<pre><code class="language-swift">let mock = MockHTTPClient()
+mock.streamHandler = { _ in
+    SSEFixtures.lineStream(from: SSEFixtures.basicMessageStream)
+}
+let client = AnthropicClient(
+    configuration: ClientConfiguration(apiKey: &quot;test&quot;, httpClient: mock)
+)
+
+let response = try await client.messages.stream(
+    MessageRequest(model: .claudeSonnet55, messages: [.user(&quot;Hi&quot;)], maxTokens: 100)
+).collect()
+
+XCTAssertEqual(response.textContent, &quot;Hello!&quot;)
+</code></pre>
+<h2 id="response-origin">Response origin</h2>
+<p>The SDK refuses a response that came from somewhere other than <code>baseURL</code>. A mock reports no origin, which 0.12.0 lets through. To test the check, set one with <code>MockHTTPClient(responseURL:)</code>.</p>
+<h2 id="wrap-or-replace-the-transport">Wrap or replace the transport</h2>
+<p>Everything goes through the <code>HTTPClient</code> protocol. Conform to it to log, add metrics, or use your own networking. This wrapper logs each request and keeps the standard transport underneath:</p>
+<pre><code class="language-swift">struct LoggingHTTPClient: HTTPClient {
+    private let wrapped = URLSessionHTTPClient()
+
+    func send(_ request: HTTPRequest) async throws -&gt; HTTPResponse {
+        let response = try await wrapped.send(request)
+        print(request.method, request.path, response.statusCode, response.requestID ?? &quot;-&quot;)
+        return response  // keeps `url`, which the SDK checks against `baseURL`
+    }
+
+    func stream(_ request: HTTPRequest) -&gt; AsyncThrowingStream&lt;Data, Error&gt; {
+        wrapped.stream(request)
+    }
+
+    func stream(
+        _ request: HTTPRequest,
+        validatingResponseFrom validate: @escaping @Sendable (URL?) throws -&gt; Void
+    ) -&gt; AsyncThrowingStream&lt;Data, Error&gt; {
+        print(request.method, request.path, &quot;(stream)&quot;)
+        return wrapped.stream(request, validatingResponseFrom: validate)
+    }
+}
+</code></pre>
+<p>Pass it as <code>ClientConfiguration(apiKey:httpClient:)</code>. A wrapper like this one is not retargeted when you change <code>baseURL</code>, so give the inner <code>URLSessionHTTPClient</code> the same one.</p>
+<p>Two rules for a transport of your own:</p>
+<ul>
+<li>Set <code>url</code> on every <code>HTTPResponse</code> to where it came from.</li>
+<li>Implement <code>stream(_:validatingResponseFrom:)</code>, and call <code>validate</code> with the response's URL before yielding any bytes.</li>
+</ul>
+<p>0.12.0 accepts a client that does neither, but then it cannot check where your responses came from. <a href="/limits/#what-10-changes">1.0 requires both</a>.</p>
+<p>If you only need a custom <code>URLSession</code>, for certificate pinning or a proxy, pass <code>URLSessionHTTPClient(session:)</code>. The SDK keeps your session when <code>baseURL</code> changes.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/apis/">&larr; Batches, models, skills and admin</a></span>
+      <span><a href="/reference/">Reference &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. Not affiliated with or endorsed by Anthropic.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/anthropic-swift">Source</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

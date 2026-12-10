@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference | anthropic-swift</title>
+  <meta name="description" content="Configuration, API key handling, retries, errors and model constants.">
+  <link rel="canonical" href="https://anthropic-swift.taumatix.dev/reference/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="anthropic-swift">
+  <meta property="og:description" content="A Swift client for the Anthropic Claude API: messages, streaming, tool use, batches, models, skills and the admin API.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://anthropic-swift.taumatix.dev/reference/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      anthropic-swift <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/messages/">Messages, streaming and tools</a>
+      <a href="/reference/">Reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/anthropic-swift">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Getting started</a></li>
+        <li><a href="/messages/">Messages, streaming and tools</a></li>
+        <li><a href="/apis/">Batches, models, skills and admin</a></li>
+        <li><a href="/testing/">Testing your code</a></li>
+        <li><a href="/reference/" aria-current="page">Reference</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Reference</h1>
+    <nav class="toc" aria-label="On this page"><a href="#configuration">Configuration</a><a href="#where-your-api-key-can-go">Where your API key can go</a><a href="#retries">Retries</a><a href="#errors">Errors</a><a href="#pagination">Pagination</a><a href="#model-constants">Model constants</a></nav>
+    <h2 id="configuration">Configuration</h2>
+<pre><code class="language-swift">let client = AnthropicClient(
+    configuration: ClientConfiguration(
+        apiKey: apiKey,
+        adminAPIKey: adminKey,
+        timeout: 120,
+        maxRetries: 4,
+        additionalHeaders: [&quot;x-app&quot;: &quot;invoices&quot;]
+    )
+)
+</code></pre>
+<p>The same settings through the builder:</p>
+<pre><code class="language-swift">let tuned = AnthropicClient(
+    apiKey: apiKey,
+    options: ClientOptions(apiKey: apiKey)
+        .adminAPIKey(adminKey)
+        .timeout(120)
+        .maxRetries(4)
+)
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apiKey</code></td>
+<td>required</td>
+<td>Sent as <code>x-api-key</code>.</td>
+</tr>
+<tr>
+<td><code>adminAPIKey</code></td>
+<td><code>nil</code></td>
+<td>Used for <code>/v1/organizations</code> paths. Falls back to <code>apiKey</code>.</td>
+</tr>
+<tr>
+<td><code>baseURL</code></td>
+<td><code>https://api.anthropic.com</code></td>
+<td>Where requests go, for a gateway or a test server.</td>
+</tr>
+<tr>
+<td><code>allowsInsecureBaseURL</code></td>
+<td><code>false</code></td>
+<td>Allows <code>http</code> to a host that is not loopback.</td>
+</tr>
+<tr>
+<td><code>anthropicVersion</code></td>
+<td><code>2023-06-01</code></td>
+<td>The <code>anthropic-version</code> header.</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td><code>600</code></td>
+<td>Seconds without receiving data before a request fails. A stream that keeps sending is not cut off.</td>
+</tr>
+<tr>
+<td><code>maxRetries</code></td>
+<td><code>2</code></td>
+<td>Retries after the first attempt.</td>
+</tr>
+<tr>
+<td><code>retryPolicy</code></td>
+<td><code>.default</code></td>
+<td>Which statuses are retried, and the delay.</td>
+</tr>
+<tr>
+<td><code>additionalHeaders</code></td>
+<td><code>[:]</code></td>
+<td>Added to every request, for example <code>anthropic-beta</code>.</td>
+</tr>
+<tr>
+<td><code>httpClient</code></td>
+<td><code>URLSessionHTTPClient</code></td>
+<td>The transport.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-your-api-key-can-go">Where your API key can go</h2>
+<ul>
+<li>A <code>baseURL</code> that is not <code>https</code> is refused before anything is sent. <code>localhost</code>, names under <code>.localhost</code>, <code>127.0.0.0/8</code> and <code>::1</code> are exempt. <code>allowsInsecureBaseURL</code> turns the refusal off, and the key then crosses the network unencrypted.</li>
+<li>The standard transport does not follow a redirect to another scheme, host or port, so another server never receives your key or prompt. You get <code>httpError</code> with the redirect's status.</li>
+<li>A response from an origin other than <code>baseURL</code>'s is discarded, with <code>networkError</code> (<code>URLError.badServerResponse</code>). A <a href="/testing/#wrap-or-replace-the-transport">custom transport</a> has to report the origin for this to work.</li>
+</ul>
+<p>If your gateway redirects to another host, set <code>baseURL</code> to that host.</p>
+<h2 id="retries">Retries</h2>
+<p>Non-streaming requests, including <code>POST</code>s, are retried on HTTP 429, 500, 502, 503 and 529. The delay starts at 0.5 seconds and doubles, up to 30 seconds. A 429 with a <code>retry-after</code> header waits that long instead.</p>
+<p>Not retried: network failures, timeouts, <code>messages.stream</code> and <code>batches.results</code>.</p>
+<p>To turn retries off, set <code>maxRetries</code> to <code>0</code>. In 0.12.0, <code>RetryPolicy.Strategy.none</code> does not do that: it retries at once, with no delay.</p>
+<p>The <code>retry-after</code> header is matched in lower case only. A proxy that sends <code>Retry-After</code> is ignored: the normal backoff applies and <code>rateLimited</code> carries <code>nil</code>.</p>
+<h2 id="errors">Errors</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>AnthropicError</code> case</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>authenticationFailed</code></td>
+<td>HTTP 401.</td>
+</tr>
+<tr>
+<td><code>permissionDenied</code></td>
+<td>HTTP 403.</td>
+</tr>
+<tr>
+<td><code>rateLimited(retryAfter:)</code></td>
+<td>HTTP 429, after retries.</td>
+</tr>
+<tr>
+<td><code>apiError(APIError)</code></td>
+<td>Any other error status with the API's error body, or an <code>error</code> event in a stream.</td>
+</tr>
+<tr>
+<td><code>httpError(statusCode:body:)</code></td>
+<td>Any other error status without that body, including a refused redirect.</td>
+</tr>
+<tr>
+<td><code>networkError(URLError)</code></td>
+<td>Connection failure, a refused <code>baseURL</code> or response origin, a cancelled request, or a list that repeats a page cursor.</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>No data within <code>timeout</code>.</td>
+</tr>
+<tr>
+<td><code>decodingError(_:rawBody:)</code></td>
+<td>A response the SDK could not decode.</td>
+</tr>
+<tr>
+<td><code>encodingError(EncodingError)</code></td>
+<td>The request could not be built, including an invalid skill file set.</td>
+</tr>
+<tr>
+<td><code>streamParseError(String)</code></td>
+<td>A stream event that could not be read.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three things can reach your <code>catch</code> as another type: <code>CancellationError</code> when a task is cancelled during a retry delay, <code>DecodingError</code> from <code>batches.results</code>, and a file-system error from <code>SkillFile.directory(at:)</code>.</p>
+<p><code>apiError</code> does not carry the HTTP status or the request ID. 401, 403 and 429 do not carry the API's message.</p>
+<h2 id="pagination">Pagination</h2>
+<p><code>list</code> returns a <code>Page</code>. Iterating it fetches later pages as needed. In 0.12.0, later pages of models, batches and admin lists use the server's default page size, whatever <code>limit</code> you passed. Skills keeps <code>limit</code> and <code>source</code>.</p>
+<h2 id="model-constants">Model constants</h2>
+<p>A <code>Model</code> is a string, so a model newer than the SDK works as a literal: <code>model: &quot;claude-some-future-model&quot;</code>. <code>models.list()</code> returns what the API serves today.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Model ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.claudeFable51</code></td>
+<td><code>claude-fable-5-1</code></td>
+</tr>
+<tr>
+<td><code>.claudeFable5</code></td>
+<td><code>claude-fable-5</code></td>
+</tr>
+<tr>
+<td><code>.claudeOpus55</code></td>
+<td><code>claude-opus-5-5</code></td>
+</tr>
+<tr>
+<td><code>.claudeOpus5</code></td>
+<td><code>claude-opus-5</code></td>
+</tr>
+<tr>
+<td><code>.claudeOpus48</code>, <code>.claudeOpus47</code>, <code>.claudeOpus46</code>, <code>.claudeOpus45</code></td>
+<td><code>claude-opus-4-8</code> to <code>claude-opus-4-5</code></td>
+</tr>
+<tr>
+<td><code>.claudeSonnet55</code></td>
+<td><code>claude-sonnet-5-5</code></td>
+</tr>
+<tr>
+<td><code>.claudeSonnet5</code></td>
+<td><code>claude-sonnet-5</code></td>
+</tr>
+<tr>
+<td><code>.claudeSonnet46</code></td>
+<td><code>claude-sonnet-4-6</code></td>
+</tr>
+<tr>
+<td><code>.claudeHaiku45</code></td>
+<td><code>claude-haiku-4-5</code></td>
+</tr>
+<tr>
+<td><code>.claudeMythos51</code>, <code>.claudeMythos5</code></td>
+<td><code>claude-mythos-5-1</code>, <code>claude-mythos-5</code> (invitation only)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>.claudeSonnet45</code> and <code>.claude4Sonnet</code> send <code>claude-sonnet-4-5</code>, which Anthropic set to retire on 2026-11-30. Move to <code>.claudeSonnet55</code>. The Claude 3 constants name retired models and fail at run time. All of these produce deprecation warnings. <code>.claude4Opus</code> and <code>.claude4Haiku</code> still send 4.5-generation models.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/testing/">&larr; Testing your code</a></span>
+      <span><a href="/limits/">Limits and stability &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. Not affiliated with or endorsed by Anthropic.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/anthropic-swift">Source</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>
