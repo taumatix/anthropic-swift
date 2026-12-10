@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>anthropic-swift</title>
+  <meta name="description" content="A Swift client for the Anthropic Claude API: messages, streaming, tool use, batches, models, skills and the admin API.">
+  <link rel="canonical" href="https://anthropic-swift.taumatix.dev/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="anthropic-swift">
+  <meta property="og:description" content="A Swift client for the Anthropic Claude API: messages, streaming, tool use, batches, models, skills and the admin API.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://anthropic-swift.taumatix.dev/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      anthropic-swift <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/messages/">Messages, streaming and tools</a>
+      <a href="/reference/">Reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/anthropic-swift">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="eyebrow" data-repo="anthropic-swift"><span class="dot"></span> Beta &middot; <span data-version>latest release</span></span>
+      <h1>Call <span class="grad">Claude</span> from Swift</h1>
+      <p class="lede">A Swift Package Manager library for the Claude API, with async/await requests, streaming, tool use and a mock client for your tests. It has no third-party dependencies.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="/getting-started/">Getting started</a>
+        <a class="btn" href="https://github.com/taumatix/anthropic-swift">Source on GitHub</a>
+      </div>
+      <div class="install-chip mono"><span class="prompt">$</span> .package(url: &#34;https://github.com/taumatix/anthropic-swift&#34;, from: &#34;0.12.0&#34;)</div>
+    </div>
+    <img class="hero-logo" src="/assets/logo.png" width="360" height="360" alt="Taumatix logo: a robot at the centre of a circuit, with language logos around it">
+  </div>
+</div>
+<section>
+  <div class="wrap content">
+<h2 id="what-it-is-for">What it is for</h2>
+<p>This library gives a macOS or iOS app, or a Swift command-line tool, typed requests and responses for the Claude API, so you do not write the HTTP, JSON and server-sent-event handling yourself.</p>
+<p>It covers Messages (including streaming, tool use and token counting), Message Batches, Models, Skills, Files and part of the Admin API. The latest release is 0.12.0, and its Files calls and some Admin calls <a href="/limits/#broken-in-0120">do not work</a>.</p>
+<h2 id="a-conversation">A conversation</h2>
+<p><code>client</code> is an <code>AnthropicClient(apiKey:)</code>.</p>
+<pre><code class="language-swift">var history: [MessageParam] = [.user(&quot;What is the capital of France?&quot;)]
+
+let response = try await client.messages.create(
+    MessageRequest(
+        model: .claudeSonnet55,
+        messages: history,
+        maxTokens: 256,
+        system: .text(&quot;Answer in one word.&quot;)
+    )
+)
+print(response.textContent)
+print(response.usage.inputTokens, &quot;in,&quot;, response.usage.outputTokens, &quot;out&quot;)
+
+if response.stopReason == .maxTokens {
+    print(&quot;The answer was cut off at maxTokens.&quot;)
+}
+
+// The API keeps no state: send the whole history with each turn.
+history.append(.assistant(response.textContent))
+history.append(.user(&quot;And of Italy?&quot;))
+
+let count = try await client.messages.countTokens(
+    CountTokensRequest(model: .claudeSonnet55, messages: history)
+)
+print(&quot;The next turn is&quot;, count.inputTokens, &quot;input tokens&quot;)
+</code></pre>
+<p>To print the reply as it is generated, iterate a stream:</p>
+<pre><code class="language-swift">for try await text in client.messages.stream(request).textStream {
+    print(text, terminator: &quot;&quot;)
+    fflush(stdout)
+}
+</code></pre>
+<p><a href="/getting-started/">Getting started</a> takes you from an empty folder to a running program.</p>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<ul>
+<li>Version 0.12.0 cannot request extended thinking, prompt caching or structured output.</li>
+<li>It does not run your tools. Your code reads the call and sends the result back, as in <a href="/messages/#tool-use">the tool loop</a>.</li>
+<li>It has no support for Claude on Amazon Bedrock or Google Vertex AI.</li>
+<li>It supports Apple platforms only. Linux is not supported.</li>
+<li>It is pre-1.0, so a minor release may change the API.</li>
+</ul>
+<p><a href="/limits/">Limits and stability</a> has the full list.</p>
+  </div>
+</section>
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head"><h2>Documentation</h2></div>
+    <div class="cards">
+      <article class="card"><div class="card-top"><h3><a href="/getting-started/">Getting started</a></h3></div><p>From an empty folder to a first reply from Claude.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/messages/">Messages, streaming and tools</a></h3></div><p>Conversations, streamed replies, tool calls, images and errors.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/apis/">Batches, models, skills and admin</a></h3></div><p>The rest of the API, one task at a time.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/testing/">Testing your code</a></h3></div><p>Mock the network, replay streams, or wrap the transport.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/reference/">Reference</a></h3></div><p>Configuration, API key handling, retries, errors and model constants.</p></article>
+      <article class="card"><div class="card-top"><h3><a href="/limits/">Limits and stability</a></h3></div><p>What is broken or missing in 0.12.0, and what 1.0 changes.</p></article>
+      </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. Not affiliated with or endorsed by Anthropic.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/anthropic-swift">Source</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Batches, models, skills and admin | anthropic-swift</title>
+  <meta name="description" content="The rest of the API, one task at a time.">
+  <link rel="canonical" href="https://anthropic-swift.taumatix.dev/apis/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="anthropic-swift">
+  <meta property="og:description" content="A Swift client for the Anthropic Claude API: messages, streaming, tool use, batches, models, skills and the admin API.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://anthropic-swift.taumatix.dev/apis/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      anthropic-swift <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/messages/">Messages, streaming and tools</a>
+      <a href="/reference/">Reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/anthropic-swift">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Getting started</a></li>
+        <li><a href="/messages/">Messages, streaming and tools</a></li>
+        <li><a href="/apis/" aria-current="page">Batches, models, skills and admin</a></li>
+        <li><a href="/testing/">Testing your code</a></li>
+        <li><a href="/reference/">Reference</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Batches, models, skills and admin</h1>
+    <nav class="toc" aria-label="On this page"><a href="#run-requests-in-a-batch">Run requests in a batch</a><a href="#list-models">List models</a><a href="#upload-a-skill">Upload a skill</a><a href="#administer-an-organisation">Administer an organisation</a><a href="#files">Files</a></nav>
+    <p>The examples assume <code>import Anthropic</code> and a <code>client</code>.</p>
+<h2 id="run-requests-in-a-batch">Run requests in a batch</h2>
+<p>A batch runs many message requests asynchronously. Give each one a <code>customId</code>, wait until <code>processingStatus</code> is <code>.ended</code>, then stream the results. Results can arrive in any order, so match them by <code>customId</code>.</p>
+<pre><code class="language-swift">var batch = try await client.batches.create(
+    BatchCreateRequest(requests: [
+        BatchRequestItem(
+            customId: &quot;france&quot;,
+            params: MessageRequest(
+                model: .claudeSonnet55,
+                messages: [.user(&quot;Capital of France?&quot;)],
+                maxTokens: 100
+            )
+        )
+    ])
+)
+
+while batch.processingStatus != .ended {
+    try await Task.sleep(for: .seconds(30))
+    batch = try await client.batches.get(id: batch.id)
+}
+
+for try await item in client.batches.results(id: batch.id) {
+    switch item.result {
+    case .succeeded(let message): print(item.customId, message.textContent)
+    case .errored(let error): print(item.customId, error)
+    default: print(item.customId, &quot;was canceled or expired&quot;)
+    }
+}
+</code></pre>
+<p><code>batches</code> also has <code>list</code>, <code>cancel(id:)</code> and <code>delete(id:)</code>. In 0.12.0, a result type the SDK does not recognise is reported as <code>.canceled</code>, and an undecodable line throws a plain <code>DecodingError</code>.</p>
+<h2 id="list-models">List models</h2>
+<pre><code class="language-swift">for try await model in try await client.models.list() {
+    print(model.id, model.displayName)
+}
+
+let model = try await client.models.get(id: &quot;claude-sonnet-5-5&quot;)
+print(model.displayName, model.createdAt)
+</code></pre>
+<p>Iterating a list follows its pages. The same applies to every <code>list</code> call on this page. <code>Page.data</code> holds only the first page.</p>
+<h2 id="upload-a-skill">Upload a skill</h2>
+<p>A skill is a folder with a <code>SKILL.md</code> at its root. <code>SkillFile.directory(at:)</code> reads every file under it, leaving out hidden files and symbolic links.</p>
+<pre><code class="language-swift">let skill = try await client.skills.create(
+    files: try SkillFile.directory(at: directory),  // needs a SKILL.md at its root
+    displayName: &quot;Invoice parser&quot;
+)
+print(skill.id, skill.displayName, skill.latestVersionId ?? &quot;-&quot;)
+
+for try await skill in try await client.skills.list(source: .custom) {
+    print(skill.displayName)
+}
+
+try await client.skills.delete(id: skill.id)
+</code></pre>
+<p>You can also build <code>SkillFile(path:content:mimeType:)</code> values yourself, with paths that start with one shared folder name.</p>
+<h2 id="administer-an-organisation">Administer an organisation</h2>
+<p>The Admin API needs an admin key, set with <code>adminAPIKey</code>. The SDK uses it for every path under <code>/v1/organizations</code> and your ordinary key for the rest.</p>
+<pre><code class="language-swift">for try await workspace in try await client.admin.workspaces.list() {
+    print(workspace.id, workspace.name)
+}
+
+for try await key in try await client.admin.apiKeys.list() {
+    print(key.id, key.name, key.status.rawValue)
+}
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Calls in 0.12.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>admin.workspaces</code></td>
+<td><code>list</code>, <code>get</code>, <code>create</code>, <code>archive</code></td>
+</tr>
+<tr>
+<td><code>admin.apiKeys</code></td>
+<td><code>list</code>, <code>get</code></td>
+</tr>
+<tr>
+<td><code>admin.invites</code></td>
+<td><code>list</code>, <code>get</code>, <code>create</code>. <code>delete</code> sends the request, then throws a decoding error</td>
+</tr>
+<tr>
+<td><code>admin.members</code></td>
+<td><code>list</code>, <code>update</code> and <code>delete</code> call a path that is not in Anthropic's reference</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="files">Files</h2>
+<p>Do not use <code>client.files</code> in 0.12.0, apart from <code>download(id:)</code>. See <a href="/limits/#broken-in-0120">what is broken</a>.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/messages/">&larr; Messages, streaming and tools</a></span>
+      <span><a href="/testing/">Testing your code &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. Not affiliated with or endorsed by Anthropic.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/anthropic-swift">Source</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

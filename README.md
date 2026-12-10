@@ -3,6 +3,8 @@
 A Swift client for the [Anthropic](https://www.anthropic.com) Claude API. It covers the Messages, Batches, Models, Files and Skills APIs, and the Admin/Organization API
 (Workspaces, API Keys, Members, Invites).
 
+Documentation: https://anthropic-swift.taumatix.dev
+
 > **Wire contracts:** API version `2023-06-01` — current, checked 2026-09-26.
 >
 > - **Skills is on GA as of 2026-09-22** and sends no beta header. It previously decoded a `name`

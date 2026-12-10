@@ -25,6 +25,21 @@ jobs:
       - name: Self-test the live-coverage guard
         run: sh .github/scripts/assert-live-tests-ran-selftest.sh
 
+  site:
+    name: Website is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      # site/public is committed and published as it is, and its code samples come from
+      # Tests/AnthropicTests/Site, so it must be regenerated when either changes.
+      - name: Check site/public
+        run: go run github.com/taumatix/taumatix.github.io/sitegen@v0.1.0 -dir site -check
+
   # `secrets` is not in the context set available to a job-level `if:`, so whether the key exists
   # has to be turned into a job output before the live job can be gated on it. This job publishes
   # a boolean, never the value.

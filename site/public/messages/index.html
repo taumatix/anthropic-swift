@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Messages, streaming and tools | anthropic-swift</title>
+  <meta name="description" content="Conversations, streamed replies, tool calls, images and errors.">
+  <link rel="canonical" href="https://anthropic-swift.taumatix.dev/messages/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="anthropic-swift">
+  <meta property="og:description" content="A Swift client for the Anthropic Claude API: messages, streaming, tool use, batches, models, skills and the admin API.">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://anthropic-swift.taumatix.dev/messages/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      anthropic-swift <small>by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/getting-started/">Getting started</a>
+      <a href="/messages/">Messages, streaming and tools</a>
+      <a href="/reference/">Reference</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/anthropic-swift">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="wrap docs">
+  <aside class="side">
+    <details open>
+      <summary>Documentation</summary>
+      <ul>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/getting-started/">Getting started</a></li>
+        <li><a href="/messages/" aria-current="page">Messages, streaming and tools</a></li>
+        <li><a href="/apis/">Batches, models, skills and admin</a></li>
+        <li><a href="/testing/">Testing your code</a></li>
+        <li><a href="/reference/">Reference</a></li>
+        <li><a href="/limits/">Limits and stability</a></li>
+        </ul>
+    </details>
+  </aside>
+  <article class="content">
+    <h1>Messages, streaming and tools</h1>
+    <nav class="toc" aria-label="On this page"><a href="#conversations">Conversations</a><a href="#streaming">Streaming</a><a href="#tool-use">Tool use</a><a href="#images-and-documents">Images and documents</a><a href="#handling-errors">Handling errors</a></nav>
+    <p>The examples assume <code>import Anthropic</code> and a <code>client</code> made with <code>AnthropicClient(apiKey:)</code>.</p>
+<h2 id="conversations">Conversations</h2>
+<p><code>messages.create</code> sends one request and returns the whole reply. <code>textContent</code> joins its text blocks, and <code>stopReason</code> says why the model stopped. <code>countTokens</code> returns the input size of a request without running the model.</p>
+<pre><code class="language-swift">var history: [MessageParam] = [.user(&quot;What is the capital of France?&quot;)]
+
+let response = try await client.messages.create(
+    MessageRequest(
+        model: .claudeSonnet55,
+        messages: history,
+        maxTokens: 256,
+        system: .text(&quot;Answer in one word.&quot;)
+    )
+)
+print(response.textContent)
+print(response.usage.inputTokens, &quot;in,&quot;, response.usage.outputTokens, &quot;out&quot;)
+
+if response.stopReason == .maxTokens {
+    print(&quot;The answer was cut off at maxTokens.&quot;)
+}
+
+// The API keeps no state: send the whole history with each turn.
+history.append(.assistant(response.textContent))
+history.append(.user(&quot;And of Italy?&quot;))
+
+let count = try await client.messages.countTokens(
+    CountTokensRequest(model: .claudeSonnet55, messages: history)
+)
+print(&quot;The next turn is&quot;, count.inputTokens, &quot;input tokens&quot;)
+</code></pre>
+<p><code>MessageRequest</code> also takes <code>tools</code>, <code>toolChoice</code>, <code>metadata</code>, <code>stopSequences</code>, <code>temperature</code>, <code>topK</code> and <code>topP</code>. The initialiser expects its arguments in that order, after <code>system</code>.</p>
+<h2 id="streaming">Streaming</h2>
+<p><code>messages.stream</code> returns an <code>AsyncSequence</code>. The request is sent when you start iterating. For the text alone:</p>
+<pre><code class="language-swift">for try await text in client.messages.stream(request).textStream {
+    print(text, terminator: &quot;&quot;)
+    fflush(stdout)
+}
+</code></pre>
+<p>To stream the request but handle one finished <code>MessageResponse</code>:</p>
+<pre><code class="language-swift">let response = try await client.messages.stream(request).collect()
+guard response.stopReason != nil else {
+    print(&quot;The stream ended before the model finished.&quot;)
+    return
+}
+print(response.textContent)
+</code></pre>
+<p>For everything else, switch over the events:</p>
+<pre><code class="language-swift">for try await event in client.messages.stream(request) {
+    switch event {
+    case .messageStart(let start):
+        print(&quot;Model:&quot;, start.message.model)
+    case .contentBlockDelta(let block):
+        if case .textDelta(let text) = block.delta { print(text, terminator: &quot;&quot;) }
+    case .messageDelta(let delta):
+        print(&quot;\nStopped:&quot;, delta.delta.stopReason?.rawValue ?? &quot;-&quot;)
+    default:
+        break
+    }
+}
+</code></pre>
+<p>Four things to know before relying on it:</p>
+<ul>
+<li>If the connection closes cleanly before the model finishes, no error is thrown. A <code>nil</code> <code>stopReason</code> is how you tell.</li>
+<li><code>collect()</code> keeps text and tool-use blocks. It drops thinking blocks and block types the SDK does not know.</li>
+<li>Leaving the loop early, or cancelling the task, does not close the connection. The SDK keeps reading until the reply ends, so set <code>maxTokens</code> to what you can afford.</li>
+<li>Streams are never <a href="/reference/#retries">retried</a>.</li>
+</ul>
+<p>An <code>error</code> event inside the stream is thrown as <code>AnthropicError.apiError</code>.</p>
+<h2 id="tool-use">Tool use</h2>
+<p>Describe each tool with a JSON schema. When the model wants one, <code>stopReason</code> is <code>.toolUse</code> and the reply holds one or more <code>toolUse</code> blocks. Send back the assistant turn you received, followed by a user turn with one <code>toolResult</code> for each call.</p>
+<pre><code class="language-swift">func weatherAnswer(client: AnthropicClient) async throws -&gt; String {
+    let weather = Tool(
+        name: &quot;get_weather&quot;,
+        description: &quot;Get the current weather for a location&quot;,
+        inputSchema: .object(
+            properties: [&quot;location&quot;: .string(enumValues: nil, description: &quot;City name&quot;)],
+            required: [&quot;location&quot;]
+        )
+    )
+    var history: [MessageParam] = [.user(&quot;What's the weather in London?&quot;)]
+
+    while true {
+        let response = try await client.messages.create(
+            MessageRequest(model: .claudeSonnet55, messages: history, maxTokens: 1024, tools: [weather])
+        )
+        guard response.stopReason == .toolUse else { return response.textContent }
+
+        var calls: [ContentBlockParam] = []
+        var results: [ContentBlockParam] = []
+        for block in response.content {
+            switch block {
+            case .text(let text):
+                calls.append(.text(text.text))
+            case .toolUse(let call):
+                calls.append(.toolUse(id: call.id, name: call.name, input: call.input))
+                let city = call.input[&quot;location&quot;]?.value as? String ?? &quot;?&quot;
+                results.append(.toolResult(
+                    toolUseId: call.id,
+                    content: [.text(&quot;14 degrees in \(city), light rain&quot;)],  // your function here
+                    isError: nil
+                ))
+            default:
+                break
+            }
+        }
+        history.append(.assistant(calls))
+        history.append(.user(results))
+    }
+}
+</code></pre>
+<p>Details that the types do not tell you:</p>
+<ul>
+<li>Tool input arrives as <code>[String: AnyJSONValue]</code>. Read <code>.value</code> and cast it. Every JSON number is a <code>Double</code>, so <code>as? Int</code> returns <code>nil</code>.</li>
+<li>To describe a string property, write <code>.string(enumValues: nil, description:)</code>. <code>.string()</code> and <code>.string(enum:)</code> give no description.</li>
+<li>To forbid tools, write <code>toolChoice: ToolChoice.none</code>. A bare <code>.none</code> means &quot;no value&quot; to Swift, and nothing is sent.</li>
+<li>The loop above has no limit. Add one before using it with tools that cost money or change things.</li>
+</ul>
+<h2 id="images-and-documents">Images and documents</h2>
+<p>A user turn can be a list of blocks. Images take <code>.base64</code>, <code>.url</code> or <code>.file(id:)</code>. Documents take those and <code>.text</code>.</p>
+<pre><code class="language-swift">let response = try await client.messages.create(
+    MessageRequest(
+        model: .claudeSonnet55,
+        messages: [
+            .user([
+                .image(.base64(mediaType: &quot;image/png&quot;, data: png.base64EncodedString())),
+                .document(.text(&quot;The invoice number is 4411.&quot;)),
+                .text(&quot;Does the screenshot show this invoice?&quot;),
+            ])
+        ],
+        maxTokens: 512
+    )
+)
+print(response.textContent)
+</code></pre>
+<h2 id="handling-errors">Handling errors</h2>
+<pre><code class="language-swift">do {
+    let response = try await client.messages.create(request)
+    print(response.textContent)
+} catch AnthropicError.authenticationFailed {
+    print(&quot;The API key was refused (401).&quot;)
+} catch AnthropicError.rateLimited(let retryAfter) {
+    print(&quot;Still rate limited after retries. Retry after:&quot;, retryAfter ?? 0, &quot;seconds&quot;)
+} catch AnthropicError.apiError(let error) {
+    print(error.error.type, error.error.message)  // e.g. invalid_request_error, overloaded_error
+} catch AnthropicError.timeout {
+    print(&quot;No data arrived within the timeout.&quot;)
+} catch AnthropicError.decodingError(let error, let rawBody) {
+    print(&quot;Unexpected response shape:&quot;, error)
+    print(String(decoding: rawBody, as: UTF8.self))
+} catch {
+    print(error.localizedDescription)
+}
+</code></pre>
+<p>Keep the final <code>catch</code>: <a href="/reference/#errors">not every error is an <code>AnthropicError</code></a>.</p>
+
+    <nav class="pager" aria-label="Pages">
+      <span><a href="/getting-started/">&larr; Getting started</a></span>
+      <span><a href="/apis/">Batches, models, skills and admin &rarr;</a></span>
+    </nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. Not affiliated with or endorsed by Anthropic.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/anthropic-swift">Source</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/anthropic-swift/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>
