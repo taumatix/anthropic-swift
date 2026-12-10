@@ -6,7 +6,7 @@
   "lede": "A Swift Package Manager library for the Claude API, with async/await requests, streaming, tool use and a mock client for your tests. It has no third-party dependencies.",
   "status": "beta",
   "license": "Apache-2.0",
-  "install": ".package(url: \"https://github.com/taumatix/anthropic-swift\", from: \"0.12.0\")",
+  "install": ".package(url: \"https://github.com/taumatix/anthropic-swift\", from: \"0.13.0\")",
   "footer_note": "Not affiliated with or endorsed by Anthropic.",
   "pages": [
     {"slug": "getting-started", "title": "Getting started", "summary": "From an empty folder to a first reply from Claude.", "nav": true},
@@ -14,6 +14,6 @@
     {"slug": "apis", "title": "Batches, models, skills and admin", "summary": "The rest of the API, one task at a time."},
     {"slug": "testing", "title": "Testing your code", "summary": "Mock the network, replay streams, or wrap the transport."},
     {"slug": "reference", "title": "Reference", "summary": "Configuration, API key handling, retries, errors and model constants.", "nav": true},
-    {"slug": "limits", "title": "Limits and stability", "summary": "What is broken or missing in 0.12.0, and what 1.0 changes."}
+    {"slug": "limits", "title": "Limits and stability", "summary": "What is missing or untested in 0.13.0, and what 1.0 changes."}
   ]
 }

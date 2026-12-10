@@ -15,7 +15,7 @@ The package has a second product, `AnthropicTestSupport`. Add it to your test ta
 
 The test file imports `Anthropic`, `AnthropicTestSupport` and `XCTest`.
 
-`MockResponses` holds canned response bodies. In 0.12.0 the ones for files do not match what the API documents, so do not take them as proof that a files call works.
+`MockResponses` holds canned response bodies, written from Anthropic's reference pages and not recorded from the API.
 
 ## Streams
 
@@ -26,7 +26,7 @@ Set `streamHandler` and feed it a fixture from `SSEFixtures` (`basicMessageStrea
 
 ## Response origin
 
-The SDK refuses a response that came from somewhere other than `baseURL`. A mock reports no origin, which 0.12.0 lets through. To test the check, set one with `MockHTTPClient(responseURL:)`.
+The SDK refuses a response that came from somewhere other than `baseURL`. A mock reports no origin, which 0.13.0 lets through. To test the check, set one with `MockHTTPClient(responseURL:)`.
 
 ## Wrap or replace the transport
 
@@ -42,6 +42,6 @@ Two rules for a transport of your own:
 - Set `url` on every `HTTPResponse` to where it came from.
 - Implement `stream(_:validatingResponseFrom:)`, and call `validate` with the response's URL before yielding any bytes.
 
-0.12.0 accepts a client that does neither, but then it cannot check where your responses came from. [1.0 requires both](/limits/#what-10-changes).
+0.13.0 accepts a client that does neither, but then it cannot check where your responses came from. [1.0 requires both](/limits/#what-10-changes).
 
 If you only need a custom `URLSession`, for certificate pinning or a proxy, pass `URLSessionHTTPClient(session:)`. The SDK keeps your session when `baseURL` changes.

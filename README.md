@@ -11,9 +11,9 @@ Documentation: https://anthropic-swift.taumatix.dev
 >   field the API has never returned, so every `client.skills` call failed; if you are on `0.2.0`
 >   or earlier, Skills does not work at all. `Skill.name` still compiles, deprecated, and now
 >   returns `displayName`.
-> - **The Files fix is not yet released.** In `0.12.0`, `upload`, `get`, `list` and `delete`
->   throw `decodingError`. On `main`, `FileObject` decodes the documented `FileMetadata` body, no
->   beta header is sent, `upload` takes `expiresInSeconds`, and `list` pages by `page`/`next_page`.
+> - **Files calls need 0.13.0 or later.** In `0.12.0`, `upload`, `get`, `list` and `delete`
+>   throw `decodingError`. The fixed shapes come from the reference pages and have not been run
+>   against the live API.
 >
 > See [UPSTREAM.md](UPSTREAM.md) for the shape-by-shape diff and what was checked when, and
 > [ROADMAP.md](ROADMAP.md) for the order.
@@ -31,7 +31,7 @@ Documentation: https://anthropic-swift.taumatix.dev
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/taumatix/anthropic-swift", from: "0.12.0"),
+    .package(url: "https://github.com/taumatix/anthropic-swift", from: "0.13.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
@@ -224,9 +224,6 @@ for try await result in client.batches.results(id: current.id) {
 ```
 
 ### Files (Beta)
-
-Not yet released: the example below needs `main`. In `0.12.0` these calls fail and
-`expiresInSeconds` does not exist.
 
 ```swift
 // Upload a file

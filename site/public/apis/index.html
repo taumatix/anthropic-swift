@@ -88,7 +88,7 @@ for try await item in client.batches.results(id: batch.id) {
     }
 }
 </code></pre>
-<p><code>batches</code> also has <code>list</code>, <code>cancel(id:)</code> and <code>delete(id:)</code>. In 0.12.0, a result type the SDK does not recognise is reported as <code>.canceled</code>, and an undecodable line throws a plain <code>DecodingError</code>.</p>
+<p><code>batches</code> also has <code>list</code>, <code>cancel(id:)</code> and <code>delete(id:)</code>. In 0.13.0, a result type the SDK does not recognise is reported as <code>.canceled</code>, and an undecodable line throws a plain <code>DecodingError</code>.</p>
 <h2 id="list-models">List models</h2>
 <pre><code class="language-swift">for try await model in try await client.models.list() {
     print(model.id, model.displayName)
@@ -127,7 +127,7 @@ for try await key in try await client.admin.apiKeys.list() {
 <thead>
 <tr>
 <th>Service</th>
-<th>Calls in 0.12.0</th>
+<th>Calls</th>
 </tr>
 </thead>
 <tbody>
@@ -141,16 +141,16 @@ for try await key in try await client.admin.apiKeys.list() {
 </tr>
 <tr>
 <td><code>admin.invites</code></td>
-<td><code>list</code>, <code>get</code>, <code>create</code>. <code>delete</code> sends the request, then throws a decoding error</td>
+<td><code>list</code>, <code>get</code>, <code>create</code>, <code>delete</code></td>
 </tr>
 <tr>
 <td><code>admin.members</code></td>
-<td><code>list</code>, <code>update</code> and <code>delete</code> call a path that is not in Anthropic's reference</td>
+<td><code>list</code>, <code>update</code>, <code>delete</code></td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="files">Files</h2>
-<p>Do not use <code>client.files</code> in 0.12.0, apart from <code>download(id:)</code>. See <a href="/limits/#broken-in-0120">what is broken</a>.</p>
+<p><code>client.files</code> has <code>upload</code> (with an optional <code>expiresInSeconds</code>), <code>list</code>, <code>get</code>, <code>delete</code> and <code>download</code>. Use 0.13.0 or later: in 0.12.0 these calls throw, apart from <code>download(id:)</code>.</p>
 
     <nav class="pager" aria-label="Pages">
       <span><a href="/messages/">&larr; Messages, streaming and tools</a></span>
