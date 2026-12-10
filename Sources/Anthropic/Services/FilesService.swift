@@ -88,6 +88,12 @@ public final class FilesService: Sendable {
         return try await pipeline.send(request)
     }
 
+    /// Pages backwards from a file id with no `afterId`, as 0.12.0 allowed.
+    @available(*, deprecated, message: "The Files API paginates by token. Use list(limit:pageToken:).")
+    public func list(limit: Int? = nil, beforeId: String) async throws -> Page<FileObject> {
+        try await list(limit: limit, afterId: nil, beforeId: beforeId)
+    }
+
     private func listRequest(limit: Int?, pageToken: String?) -> HTTPRequest {
         Self.listRequest(limit: limit, pageToken: pageToken)
     }

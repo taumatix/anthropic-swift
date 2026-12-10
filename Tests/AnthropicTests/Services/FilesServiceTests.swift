@@ -152,6 +152,15 @@ final class FilesServiceTests: XCTestCase {
         XCTAssertFalse(body.contains("expires_in_seconds"))
     }
 
+    /// 0.12.0 accepted `beforeId` with no `afterId`; code written that way must still compile.
+    func testListByBeforeIdAloneStillCompilesAndSendsTheCursor() async throws {
+        mock.handler = { _ in HTTPResponse(statusCode: 200, body: MockResponses.filesList) }
+        _ = try await client.files.list(beforeId: "file_a")
+        _ = try await client.files.list(limit: 5, beforeId: "file_b")
+        XCTAssertEqual(mock.recordedRequests[0].queryItems, [URLQueryItem(name: "before_id", value: "file_a")])
+        XCTAssertTrue(mock.recordedRequests[1].queryItems.contains(URLQueryItem(name: "limit", value: "5")))
+    }
+
     func testFileIDIsPercentEncodedInThePath() async throws {
         mock.handler = { _ in HTTPResponse(statusCode: 200, body: MockResponses.fileObject) }
         _ = try await client.files.get(id: "../x")

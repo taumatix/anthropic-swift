@@ -9,9 +9,18 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.13.0] — 2026-12-11
+
+`files.get`, `files.delete`, `admin.invites.delete` and every `admin.members` call fail in v0.12.0;
+upgrade for those. The shapes come from Anthropic's reference pages and have not been checked against
+the live API.
+
 ### Changed
 
 - Relicensed from MIT to Apache-2.0, matching the other Taumatix libraries. Versions already released stay under MIT.
+- `Anthropic.version` reports the release again; it said `0.8.0` from v0.9.0 to v0.12.0.
+- The Admin `list` methods, `files.upload` and several request initializers gained parameters with
+  defaults. Calls compile unchanged; code that stores one of them as a function value does not.
 
 ### Added
 
@@ -516,7 +525,13 @@ they are documented as pinned rather than updated.
 - `README.md` — full feature documentation and usage examples
 - `Docs/ADR/` — eight Architectural Decision Records (0001–0008)
 
-[Unreleased]: https://github.com/taumatix/anthropic-swift/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/taumatix/anthropic-swift/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/taumatix/anthropic-swift/releases/tag/v0.13.0
+[0.12.0]: https://github.com/taumatix/anthropic-swift/releases/tag/v0.12.0
+[0.11.0]: https://github.com/taumatix/anthropic-swift/releases/tag/v0.11.0
+[0.10.1]: https://github.com/taumatix/anthropic-swift/releases/tag/v0.10.1
+[0.10.0]: https://github.com/taumatix/anthropic-swift/releases/tag/v0.10.0
+[0.9.0]: https://github.com/taumatix/anthropic-swift/releases/tag/v0.9.0
 [0.8.0]: https://github.com/taumatix/anthropic-swift/releases/tag/v0.8.0
 [0.7.0]: https://github.com/taumatix/anthropic-swift/releases/tag/v0.7.0
 [0.6.0]: https://github.com/taumatix/anthropic-swift/releases/tag/v0.6.0
