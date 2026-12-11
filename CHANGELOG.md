@@ -20,6 +20,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Added
 
 - Live tests for Models, Files and Batches, and a runbook (`Tests/AnthropicTests/Integration/README.md`).
+- `ToolChoice.disabled`, the same as `ToolChoice.none`. `toolChoice: .none` still sends nothing, because Swift reads it as `Optional.none`; `toolChoice: .disabled` forbids tools.
 
 ### Fixed
 
