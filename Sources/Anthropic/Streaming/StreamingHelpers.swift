@@ -113,7 +113,7 @@ extension MessageStream {
     public var textStream: AsyncThrowingStream<String, Error> {
         let self_ = self
         return AsyncThrowingStream { continuation in
-            Task {
+            let task = Task {
                 do {
                     for try await event in self_ {
                         if case .contentBlockDelta(let e) = event,
@@ -126,6 +126,7 @@ extension MessageStream {
                     continuation.finish(throwing: error)
                 }
             }
+            continuation.onTermination = { _ in task.cancel() }
         }
     }
 }

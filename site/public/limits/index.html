@@ -75,7 +75,7 @@
 <p>Thinking blocks in a non-streaming reply are decoded, but you cannot send them back in a later turn.</p>
 <h2 id="behaviour-to-plan-around">Behaviour to plan around</h2>
 <ul>
-<li>Leaving a stream early does not close the connection, and a stream cut short can end without an error. See <a href="/messages/#streaming">Streaming</a>.</li>
+<li>Leaving a stream early does not close the connection (fixed on the main branch, not yet released), and a stream cut short can end without an error. See <a href="/messages/#streaming">Streaming</a>.</li>
 <li>Streams are not retried, and <code>RetryPolicy.Strategy.none</code> still retries. See <a href="/reference/#retries">Retries</a>.</li>
 </ul>
 <h2 id="upgrading-from-0120">Upgrading from 0.12.0</h2>

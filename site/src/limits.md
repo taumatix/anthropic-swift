@@ -21,7 +21,7 @@ Thinking blocks in a non-streaming reply are decoded, but you cannot send them b
 
 ## Behaviour to plan around
 
-- Leaving a stream early does not close the connection, and a stream cut short can end without an error. See [Streaming](/messages/#streaming).
+- Leaving a stream early does not close the connection (fixed on the main branch, not yet released), and a stream cut short can end without an error. See [Streaming](/messages/#streaming).
 - Streams are not retried, and `RetryPolicy.Strategy.none` still retries. See [Retries](/reference/#retries).
 
 ## Upgrading from 0.12.0

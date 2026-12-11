@@ -21,6 +21,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - Live tests for Models, Files and Batches, and a runbook (`Tests/AnthropicTests/Integration/README.md`).
 
+### Fixed
+
+- **Leaving a stream early now stops the request.** After `break`, or cancelling the consuming task,
+  `messages.stream`, `textStream` and `batches.results` kept reading the reply to its end.
+
 ## [0.13.0] — 2026-12-11
 
 `files.get`, `files.delete`, `admin.invites.delete` and every `admin.members` call fail in v0.12.0;

@@ -88,7 +88,7 @@ public final class BatchesService: Sendable {
         let dataStream = pipeline.stream(request)
 
         return AsyncThrowingStream { continuation in
-            Task {
+            let task = Task {
                 do {
                     for try await lineData in dataStream {
                         guard let line = String(data: lineData, encoding: .utf8)?
@@ -103,6 +103,7 @@ public final class BatchesService: Sendable {
                     continuation.finish(throwing: error)
                 }
             }
+            continuation.onTermination = { _ in task.cancel() }
         }
     }
 
