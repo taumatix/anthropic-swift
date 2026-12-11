@@ -80,6 +80,24 @@ final class RequestOptionsEndToEndTests: XCTestCase {
         XCTAssertNil(tools[1]["cacheControl"], "the key is snake_case on the wire")
     }
 
+    func testForbiddingToolsReachesTheWire() async throws {
+        let schema = JSONSchema.object(properties: [:])
+        let tools = [Tool(name: "t", inputSchema: schema)]
+        var json = try await body(MessageRequest(
+            model: .claudeSonnet55, messages: [.user("hi")], maxTokens: 64,
+            tools: tools, toolChoice: .disabled))
+        XCTAssertEqual(json["tool_choice"] as? NSDictionary, ["type": "none"])
+        json = try await body(MessageRequest(
+            model: .claudeSonnet55, messages: [.user("hi")], maxTokens: 64,
+            tools: tools, toolChoice: ToolChoice.none))
+        XCTAssertEqual(json["tool_choice"] as? NSDictionary, ["type": "none"])
+        // A bare `.none` is Optional.none, which is no value: nothing is sent.
+        json = try await body(MessageRequest(
+            model: .claudeSonnet55, messages: [.user("hi")], maxTokens: 64,
+            tools: tools, toolChoice: nil))
+        XCTAssertNil(json["tool_choice"])
+    }
+
     func testAToolRoundTripsWithAndWithoutABreakpoint() throws {
         let plain = Tool(name: "t", inputSchema: .object(properties: [:]))
         let cached = Tool(name: "t", inputSchema: .object(properties: [:]), cacheControl: CacheControl())

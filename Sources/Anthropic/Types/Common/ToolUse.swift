@@ -32,7 +32,14 @@ public enum ToolChoice: Sendable, Codable, Equatable {
     /// The model must use the specified tool.
     case tool(name: String)
     /// The model must not use any tools.
+    ///
+    /// Where a `ToolChoice?` is expected, a bare `.none` means "no value", so nothing is sent and
+    /// the model may still call a tool. Write `ToolChoice.none` or ``disabled``.
     case none
+
+    /// The model must not use any tools. The same as ``none``, spelled so that
+    /// `toolChoice: .disabled` cannot be read as `Optional.none`.
+    public static let disabled = ToolChoice.none
 
     enum CodingKeys: String, CodingKey {
         case type

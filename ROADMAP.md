@@ -10,14 +10,6 @@ API (no key on the build host). `Tests/AnthropicTests/Integration/README.md` is 
 Ordered by how much each entry limits real deployments, not by how interesting it is to build.
 Each entry says what breaks today, so it can be judged on its own.
 
-## `toolChoice: .none` sends nothing
-
-**Today:** `toolChoice` is `ToolChoice?`, so `.none` means `Optional.none` and the request has no
-`tool_choice`; the model may then call a tool the caller meant to forbid. Reproduced by encoding the
-request. `ToolChoice.none` works.
-
-**Shape:** add an unambiguous spelling such as `ToolChoice.disabled`, and say so on the `none` case.
-
 ## `AnyJSONValue` silently encodes ordinary collections as `null`
 
 **Today:** `AnyJSONValue(["a": "b"])` in a `toolUse` input encodes as `null`. Reproduced by encoding

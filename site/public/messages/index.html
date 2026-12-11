@@ -172,7 +172,7 @@ print(response.textContent)
 <ul>
 <li>Tool input arrives as <code>[String: AnyJSONValue]</code>. Read <code>.value</code> and cast it. Every JSON number is a <code>Double</code>, so <code>as? Int</code> returns <code>nil</code>.</li>
 <li>To describe a string property, write <code>.string(enumValues: nil, description:)</code>. <code>.string()</code> and <code>.string(enum:)</code> give no description.</li>
-<li>To forbid tools, write <code>toolChoice: ToolChoice.none</code>. A bare <code>.none</code> means &quot;no value&quot; to Swift, and nothing is sent.</li>
+<li>To forbid tools, write <code>toolChoice: .disabled</code> (after 0.13.0), or <code>toolChoice: ToolChoice.none</code> on any version. A bare <code>.none</code> means &quot;no value&quot; to Swift, and nothing is sent.</li>
 <li>The loop above has no limit. Add one before using it with tools that cost money or change things.</li>
 </ul>
 <h2 id="images-and-documents">Images and documents</h2>

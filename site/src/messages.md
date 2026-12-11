@@ -46,7 +46,7 @@ Details that the types do not tell you:
 
 - Tool input arrives as `[String: AnyJSONValue]`. Read `.value` and cast it. Every JSON number is a `Double`, so `as? Int` returns `nil`.
 - To describe a string property, write `.string(enumValues: nil, description:)`. `.string()` and `.string(enum:)` give no description.
-- To forbid tools, write `toolChoice: ToolChoice.none`. A bare `.none` means "no value" to Swift, and nothing is sent.
+- To forbid tools, write `toolChoice: .disabled` (after 0.13.0), or `toolChoice: ToolChoice.none` on any version. A bare `.none` means "no value" to Swift, and nothing is sent.
 - The loop above has no limit. Add one before using it with tools that cost money or change things.
 
 ## Images and documents
