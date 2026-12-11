@@ -10,17 +10,6 @@ API (no key on the build host). `Tests/AnthropicTests/Integration/README.md` is 
 Ordered by how much each entry limits real deployments, not by how interesting it is to build.
 Each entry says what breaks today, so it can be judged on its own.
 
-## Leaving a stream early does not stop the request
-
-**Today:** after `break` out of `messages.stream(...)` or `textStream`, or after cancelling the
-consuming task, the transport stream is not terminated, so the SDK keeps reading the reply to its end.
-Reproduced on v0.12.0 with a mock stream handler; the streaming code is unchanged since. By reading:
-the `Task`s in `SSEParser.parse` and `textStream` set no `onTermination`. `batches.results` is built
-the same way.
-
-**Shape:** cancel each task from its continuation's `onTermination`, with a loopback test that asserts
-the connection closes.
-
 ## `toolChoice: .none` sends nothing
 
 **Today:** `toolChoice` is `ToolChoice?`, so `.none` means `Optional.none` and the request has no

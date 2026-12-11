@@ -16,7 +16,7 @@ struct SSEParser {
     /// Parses a stream of `Data` line-chunks into `RawSSEEvent` values.
     static func parse(_ lineStream: AsyncThrowingStream<Data, Error>) -> AsyncThrowingStream<RawSSEEvent, Error> {
         AsyncThrowingStream { continuation in
-            Task {
+            let task = Task {
                 var currentEventType: String? = nil
                 var dataLines: [String] = []
 
@@ -55,6 +55,8 @@ struct SSEParser {
                     continuation.finish(throwing: error)
                 }
             }
+            // Nobody is reading any more: stop, so the request is dropped too.
+            continuation.onTermination = { _ in task.cancel() }
         }
     }
 }

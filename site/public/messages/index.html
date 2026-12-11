@@ -122,7 +122,7 @@ print(response.textContent)
 <ul>
 <li>If the connection closes cleanly before the model finishes, no error is thrown. A <code>nil</code> <code>stopReason</code> is how you tell.</li>
 <li><code>collect()</code> keeps text and tool-use blocks. It drops thinking blocks and block types the SDK does not know.</li>
-<li>Leaving the loop early, or cancelling the task, does not close the connection. The SDK keeps reading until the reply ends, so set <code>maxTokens</code> to what you can afford.</li>
+<li>In 0.13.0, leaving the loop early, or cancelling the task, does not close the connection: the SDK keeps reading until the reply ends, so set <code>maxTokens</code> to what you can afford. The main branch closes it; that is not yet released.</li>
 <li>Streams are never <a href="/reference/#retries">retried</a>.</li>
 </ul>
 <p>An <code>error</code> event inside the stream is thrown as <code>AnthropicError.apiError</code>.</p>
