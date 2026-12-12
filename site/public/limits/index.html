@@ -76,7 +76,7 @@
 <h2 id="behaviour-to-plan-around">Behaviour to plan around</h2>
 <ul>
 <li>Leaving a stream early does not close the connection (fixed on the main branch, not yet released), and a stream cut short can end without an error. See <a href="/messages/#streaming">Streaming</a>.</li>
-<li>Streams are not retried, and <code>RetryPolicy.Strategy.none</code> still retries. See <a href="/reference/#retries">Retries</a>.</li>
+<li>Streams are not retried, and <code>RetryPolicy.Strategy.none</code> still retries (fixed on the main branch, not yet released). See <a href="/reference/#retries">Retries</a>.</li>
 </ul>
 <h2 id="upgrading-from-0120">Upgrading from 0.12.0</h2>
 <p>In 0.12.0, <code>files.upload</code>, <code>get</code>, <code>list</code> and <code>delete</code> and <code>admin.invites.delete</code> throw <code>decodingError</code>, and <code>admin.members</code> calls a path the API does not have.</p>

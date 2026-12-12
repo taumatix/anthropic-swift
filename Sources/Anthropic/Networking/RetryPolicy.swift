@@ -28,6 +28,7 @@ public struct RetryPolicy: Sendable {
     /// Returns `true` if the response should trigger a retry.
     func shouldRetry(response: HTTPResponse, attempt: Int, maxRetries: Int) -> Bool {
         guard attempt < maxRetries else { return false }
+        if case .none = strategy { return false }
         return retryableStatusCodes.contains(response.statusCode)
     }
 
