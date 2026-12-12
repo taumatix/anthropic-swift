@@ -45,8 +45,8 @@ API you are calling.
 - name: anthropic-sdk-python
   kind: github-release
   repo: anthropics/anthropic-sdk-python
-  tag: v2.14.0
-  checked: 2026-11-26
+  tag: v2.20.0
+  checked: 2026-12-12
   note: >-
     not ported from, but read as the reference for new API surface — what it gains,
     this lacks. v1.8.0 (2026-09-22) added claude-opus-5-5, inline tool definitions
@@ -70,6 +70,16 @@ API you are calling.
     (plain string here), webhook events, a tool-result unknown-value fix and marks Claude Opus 4.1
     deprecated (end of life 2027-01-22; no Swift constant exists for it); v2.14.0 is an httpx proxy fix
     (Python only). Nothing new for Messages, Files or Skills.
+    Read 2026-12-12 up to v2.20.0 (release notes): v2.15.0 removes the retired Claude Sonnet 4.5 models
+    (the model deprecations page lists claude-sonnet-4-5-20250929 as Retired; the constants here are
+    documented as retired), and adds Admin error codes and credential-refresh fixes. v2.16.0 to v2.18.0:
+    Managed Agents on Bedrock, tool-runner and bash-tool changes (Python only), middleware and header
+    changes, `x-should-retry: false` honoured when a response body drops, a 5 minute silence limit on
+    streams, user-profile resources; nothing for Messages, Files or Skills. v2.19.0 adds the
+    `inference_geo_required` error code on messages (error types are plain strings here), a
+    `cryptanalysis` refusal category, async tools and tool-result `status` (Managed Agents), and removes the
+    retired Claude Mythos Preview model (no constant here). v2.20.0 is Admin reports. Not here, and on
+    ROADMAP.md's surface-gaps entry: refusal categories, and honouring `x-should-retry`.
 
 - name: model-ids
   kind: literal
