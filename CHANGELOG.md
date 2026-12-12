@@ -24,6 +24,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- **`.claudeSonnet45` and `.claude4Sonnet` say Sonnet 4.5 is retired.** Their docs and warnings still said it retired on 2026-11-30. It did: a request that names it now fails. The constants still send `claude-sonnet-4-5`; move to `.claudeSonnet55`.
 - **Leaving a stream early now stops the request.** After `break`, or cancelling the consuming task,
   `messages.stream`, `textStream` and `batches.results` kept reading the reply to its end.
 

@@ -84,8 +84,9 @@ public struct Model: RawRepresentable, Sendable, Hashable, Codable, ExpressibleB
     /// Claude Sonnet 4.6.
     public static let claudeSonnet46 = Model(rawValue: "claude-sonnet-4-6")
 
-    /// Claude Sonnet 4.5 — deprecated on 2026-09-30; the API stops serving it on 2026-11-30.
-    @available(*, deprecated, message: "Deprecated 2026-09-30; retires 2026-11-30. Use .claudeSonnet55.")
+    /// Claude Sonnet 4.5 — deprecated on 2026-09-30 and retired on 2026-11-30: the API no longer
+    /// serves it, and a request that names it fails.
+    @available(*, deprecated, message: "Retired 2026-11-30; the API no longer serves it. Use .claudeSonnet55.")
     public static let claudeSonnet45 = Model(rawValue: "claude-sonnet-4-5")
 
     /// Claude Haiku 5.5 — the fastest model, for high-volume, latency-sensitive tasks. 1M
@@ -108,10 +109,10 @@ public struct Model: RawRepresentable, Sendable, Hashable, Codable, ExpressibleB
 
     /// The Sonnet model of the Claude 4 generation, pinned to Sonnet 4.5.
     ///
-    /// Equivalent to ``claudeSonnet45``, which was deprecated on 2026-09-30 and retires on
+    /// Equivalent to ``claudeSonnet45``, which was deprecated on 2026-09-30 and retired on
     /// 2026-11-30. It is not repointed, because that would silently change the model existing code
     /// runs against. Move to ``claudeSonnet55``.
-    @available(*, deprecated, message: "Sonnet 4.5: deprecated 2026-09-30; retires 2026-11-30. Use .claudeSonnet55.")
+    @available(*, deprecated, message: "Sonnet 4.5: retired 2026-11-30; the API no longer serves it. Use .claudeSonnet55.")
     public static let claude4Sonnet = Model(rawValue: "claude-sonnet-4-5")
 
     /// The Haiku model of the Claude 4 generation, pinned to the dated Haiku 4.5 snapshot.

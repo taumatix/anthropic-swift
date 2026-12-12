@@ -81,4 +81,4 @@ A `Model` is a string, so a model newer than the SDK works as a literal: `model:
 | `.claudeHaiku45` | `claude-haiku-4-5` |
 | `.claudeMythos52`, `.claudeMythos51`, `.claudeMythos5` | `claude-mythos-5-2`, `claude-mythos-5-1`, `claude-mythos-5` (invitation only) |
 
-`.claudeSonnet45` and `.claude4Sonnet` send `claude-sonnet-4-5`, which Anthropic set to retire on 2026-11-30. Move to `.claudeSonnet55`. The Claude 3 constants name retired models and fail at run time. All of these produce deprecation warnings. `.claude4Opus` and `.claude4Haiku` still send 4.5-generation models.
+`.claudeSonnet45` and `.claude4Sonnet` send `claude-sonnet-4-5`, which Anthropic retired on 2026-11-30, so a request that names it fails. Move to `.claudeSonnet55`. The Claude 3 constants name retired models and fail at run time. All of these produce deprecation warnings. `.claude4Opus` and `.claude4Haiku` still send 4.5-generation models.

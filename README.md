@@ -171,9 +171,10 @@ MessageRequest(model: "claude-some-future-model", ...)    // string literal, no 
 | `.claudeSonnet46` | `claude-sonnet-4-6` |
 | `.claudeHaiku45` | `claude-haiku-4-5` |
 
-**Sonnet 4.5 retires on 2026-11-30.** Anthropic deprecated `claude-sonnet-4-5-20250929` on
-2026-09-30 and names Sonnet 5.5 as its replacement. `.claudeSonnet45` and `.claude4Sonnet` still
-send it and still work until then, and both now warn. Move to `.claudeSonnet55`.
+**Sonnet 4.5 was retired on 2026-11-30.** Anthropic deprecated `claude-sonnet-4-5-20250929` on
+2026-09-30 and names Sonnet 5.5 as its replacement; its deprecations page lists it as Retired (read
+2026-12-12). `.claudeSonnet45` and `.claude4Sonnet` still send it and a request that does now fails. Both
+warn. Move to `.claudeSonnet55`.
 
 `.claudeMythos52`, `.claudeMythos51` and `.claudeMythos5` are also defined, but only Project Glasswing participants
 can reach them.
