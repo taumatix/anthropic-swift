@@ -151,9 +151,9 @@ answer. Deprecation belongs in the type, not in a changelog.
 ## Surface gaps against the official SDK
 
 **Today:** `UPSTREAM.md` pins `anthropic-sdk-python` at `v2.20.0` (read 2026-12-12) as a surface reference, but
-nothing compares the two. Two more from its v2.17.0 to v2.19.0 notes, both found absent by searching `Sources/`:
-**honouring `x-should-retry: false`** (v2.17.0: a dropped response body is not retried when the response said
-not to), and **refusal categories**, where v2.19.0 adds `cryptanalysis`; there is no refusal type here to extend. The SDK claims all GA APIs plus Files, Skills and Admin; whether that
+nothing compares the two. One more from its v2.19.0 notes, found absent by searching `Sources/`: **refusal categories**, where
+`cryptanalysis` is new; there is no refusal type here to extend. (`x-should-retry`, from v2.17.0, is honoured since
+2026-12-12; a dropped response body is not retried here at all, so that half has nothing to port.) The SDK claims all GA APIs plus Files, Skills and Admin; whether that
 is still true after an upstream release is unverified.
 
 Two named gaps from v1.8.0's release notes (2026-09-22), neither implemented here and neither

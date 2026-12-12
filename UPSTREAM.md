@@ -79,7 +79,7 @@ API you are calling.
     `inference_geo_required` error code on messages (error types are plain strings here), a
     `cryptanalysis` refusal category, async tools and tool-result `status` (Managed Agents), and removes the
     retired Claude Mythos Preview model (no constant here). v2.20.0 is Admin reports. Not here, and on
-    ROADMAP.md's surface-gaps entry: refusal categories, and honouring `x-should-retry`.
+    ROADMAP.md's surface-gaps entry: refusal categories. `x-should-retry` is honoured since 2026-12-12.
 
 - name: model-ids
   kind: literal

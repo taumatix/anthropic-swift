@@ -25,11 +25,18 @@ public struct RetryPolicy: Sendable {
         self.retryableStatusCodes = retryableStatusCodes
     }
 
-    /// Returns `true` if the response should trigger a retry.
+    /// Returns `true` if the response should trigger a retry: the `x-should-retry` header if the response has
+    /// one, otherwise whether its status is in ``retryableStatusCodes``. Never with ``Strategy/none`` or past `maxRetries`.
     func shouldRetry(response: HTTPResponse, attempt: Int, maxRetries: Int) -> Bool {
         guard attempt < maxRetries else { return false }
         if case .none = strategy { return false }
-        return retryableStatusCodes.contains(response.statusCode)
+        // The API says whether a request is worth sending again, and that wins over the status code, as
+        // it does in the official SDKs: `false` stops a retry, `true` allows one the status would not.
+        switch response.header("x-should-retry")?.lowercased() {
+        case "false": return false
+        case "true": return true
+        default: return retryableStatusCodes.contains(response.statusCode)
+        }
     }
 
     /// Returns the delay (in seconds) before the next retry attempt.
