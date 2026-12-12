@@ -54,6 +54,37 @@ final class ErrorMappingTests: XCTestCase {
         }
     }
 
+    /// The API names the cause of some errors in `error.details.error_code`, and puts the request id
+    /// beside `error`. Both used to be dropped, so a spend-limit refusal read like any other.
+    func testAnErrorBodyKeepsItsCodeAndRequestID() throws {
+        let body = Data("""
+        {"type":"error","error":{"type":"invalid_request_error","message":"too large",
+        "details":{"error_code":"image_dimensions_too_large"}},"request_id":"req_011CSHoEeqs5C35K2UUqR7Fy"}
+        """.utf8)
+        let error = AnthropicError.from(response: HTTPResponse(statusCode: 400, body: body))
+        guard case .apiError(let apiError) = error else { return XCTFail("Expected .apiError, got \(error)") }
+        XCTAssertEqual(apiError.error.details?.errorCode, "image_dimensions_too_large")
+        XCTAssertEqual(apiError.errorCode, "image_dimensions_too_large")
+        XCTAssertEqual(apiError.requestId, "req_011CSHoEeqs5C35K2UUqR7Fy")
+    }
+
+    func testAnErrorBodyWithoutDetailsStillDecodes() throws {
+        let response = HTTPResponse(statusCode: 400, body: MockResponses.invalidRequestError)
+        guard case .apiError(let apiError) = AnthropicError.from(response: response) else {
+            return XCTFail("Expected .apiError")
+        }
+        XCTAssertNil(apiError.errorCode)
+        XCTAssertNil(apiError.error.details)
+    }
+
+    func testAnErrorEventInAStreamKeepsItsCode() throws {
+        let json = Data("""
+        {"type":"error","error":{"type":"overloaded_error","message":"busy","details":{"error_code":"x_code"}}}
+        """.utf8)
+        let event = try JSONCoding.decoder.decode(StreamErrorEvent.self, from: json)
+        XCTAssertEqual(event.error.details?.errorCode, "x_code")
+    }
+
     func testHTTP400WithUnparsableBodyMapsToHTTPError() throws {
         let response = HTTPResponse(statusCode: 400, body: Data("not json".utf8))
         let error = AnthropicError.from(response: response)

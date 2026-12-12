@@ -116,4 +116,6 @@ public struct StreamErrorEvent: Sendable, Decodable {
 public struct StreamErrorDetail: Sendable, Decodable {
     public let type: String
     public let message: String
+    /// The cause the API names, when it does; see ``APIError/ErrorDetail/Details``.
+    public let details: APIError.ErrorDetail.Details?
 }

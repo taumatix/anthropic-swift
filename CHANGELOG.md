@@ -20,6 +20,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Added
 
 - Live tests for Models, Files and Batches, and a runbook (`Tests/AnthropicTests/Integration/README.md`).
+- `APIError.errorCode` and `APIError.ErrorDetail.details`, with the `error.details.error_code` the API adds to some errors (a spend-limit 429 has `enforced_spend_limit_reached`), and `APIError.requestId`. Error events in a stream carry `details` too. Before, the code and the request id were dropped when the body was decoded. A 429 still arrives as `.rateLimited`, which has no body; see the roadmap.
 - `ToolChoice.disabled`, the same as `ToolChoice.none`. `toolChoice: .none` still sends nothing, because Swift reads it as `Optional.none`; `toolChoice: .disabled` forbids tools.
 
 ### Fixed
