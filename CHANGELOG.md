@@ -24,6 +24,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- **`Retry-After` and `request-id` are read whatever the case of their names.** Only the lower-case names were, so behind a proxy that sends `Retry-After` a 429 got the normal backoff and `rateLimited(retryAfter:)` carried nil, and `requestID` was nil.
 - **`RetryPolicy.Strategy.none` retries nothing.** It is documented as "no retries", but with the default `maxRetries` a 500 was sent four times, at once. It is now sent once. Set `maxRetries` to `0` for the same effect on any strategy.
 - **`.claudeSonnet45` and `.claude4Sonnet` say Sonnet 4.5 is retired.** Their docs and warnings still said it retired on 2026-11-30. It did: a request that names it now fails. The constants still send `claude-sonnet-4-5`; move to `.claudeSonnet55`.
 - **Leaving a stream early now stops the request.** After `break`, or cancelling the consuming task,

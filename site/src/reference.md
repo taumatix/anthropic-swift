@@ -37,7 +37,7 @@ Not retried: network failures, timeouts, `messages.stream` and `batches.results`
 
 To turn retries off, set `maxRetries` to `0`, or use `RetryPolicy.Strategy.none`. In 0.13.0 and earlier `Strategy.none` does not do that: it retries at once, with no delay.
 
-The `retry-after` header is matched in lower case only. A proxy that sends `Retry-After` is ignored: the normal backoff applies and `rateLimited` carries `nil`.
+The `Retry-After` header is matched whatever its case after 0.13.0. In 0.13.0 and earlier only `retry-after` was: a proxy that sends `Retry-After` was ignored, the normal backoff applied and `rateLimited` carried `nil`.
 
 ## Errors
 

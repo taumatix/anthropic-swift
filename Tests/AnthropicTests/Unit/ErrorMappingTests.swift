@@ -74,3 +74,15 @@ final class ErrorMappingTests: XCTestCase {
         XCTAssertEqual(response.requestID, "req_123")
     }
 }
+
+final class HeaderCaseTests: XCTestCase {
+    func testResponseHeadersAreReadWithoutRegardToCase() {
+        for name in ["Retry-After", "RETRY-AFTER", "retry-after"] {
+            XCTAssertEqual(HTTPResponse(statusCode: 429, headers: [name: "12"]).retryAfter, 12, name)
+        }
+        for name in ["Request-Id", "REQUEST-ID", "request-id"] {
+            XCTAssertEqual(HTTPResponse(statusCode: 500, headers: [name: "req_1"]).requestID, "req_1", name)
+        }
+        XCTAssertNil(HTTPResponse(statusCode: 429).retryAfter)
+    }
+}
