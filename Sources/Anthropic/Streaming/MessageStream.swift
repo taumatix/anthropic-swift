@@ -76,7 +76,7 @@ public struct MessageStream: AsyncSequence, Sendable {
                     return .ping
                 case "error":
                     let event = try JSONCoding.decoder.decode(StreamErrorEvent.self, from: jsonData)
-                    throw AnthropicError.apiError(APIError(type: "error", error: .init(type: event.error.type, message: event.error.message)))
+                    throw AnthropicError.apiError(APIError(type: "error", error: .init(type: event.error.type, message: event.error.message, details: event.error.details)))
                 default:
                     return .unknown(type: eventType)
                 }

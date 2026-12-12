@@ -47,7 +47,7 @@ The `Retry-After` header is matched whatever its case after 0.13.0. In 0.13.0 an
 |---|---|
 | `authenticationFailed` | HTTP 401. |
 | `permissionDenied` | HTTP 403. |
-| `rateLimited(retryAfter:)` | HTTP 429, after retries. |
+| `rateLimited(retryAfter:)` | HTTP 429, after retries. The body is not kept, so a 429 that names a spend limit looks like any other. |
 | `apiError(APIError)` | Any other error status with the API's error body, or an `error` event in a stream. |
 | `httpError(statusCode:body:)` | Any other error status without that body, including a refused redirect. |
 | `networkError(URLError)` | Connection failure, a refused `baseURL` or response origin, a cancelled request, or a list that repeats a page cursor. |
@@ -55,6 +55,8 @@ The `Retry-After` header is matched whatever its case after 0.13.0. In 0.13.0 an
 | `decodingError(_:rawBody:)` | A response the SDK could not decode. |
 | `encodingError(EncodingError)` | The request could not be built, including an invalid skill file set. |
 | `streamParseError(String)` | A stream event that could not be read. |
+
+An `APIError` has `error.type`, `error.message`, `requestId` and, when the API names the cause, `errorCode` (`error.details.error_code`, for example `image_dimensions_too_large`). The set of codes grows, so handle the ones you know and fall back to `error.type` for the rest.
 
 Three things can reach your `catch` as another type: `CancellationError` when a task is cancelled during a retry delay, `DecodingError` from `batches.results`, and a file-system error from `SkillFile.directory(at:)`.
 

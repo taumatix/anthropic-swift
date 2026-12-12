@@ -18,13 +18,25 @@ streaming API, whose turns can legitimately run for many minutes, but no caller 
 either way. If one does, the shape is a separate, opt-in total deadline, not a change to
 `timeout`: a caller's own Task cancellation already ends a request.
 
-## Read what the Python SDK v2 and API version 2026-10-21 changed
+## A spend-limit 429 reads as a rate limit, and what else v2.0 to v2.20 leave open
 
-Found by the 2026-10-26 maintenance pass. `anthropic-sdk-python` went v1.11.0 to v2.3.0 and the API
-gained version `2026-10-21` (removes `temperature`/`top_p`/`top_k`; Admin field renames). This SDK
-still sends `2023-06-01`, so nothing is broken, but the new surface is unread. Read the v2.x release
-notes, list new API surface, and decide whether `ClientConfiguration` should allow opting into
-`2026-10-21` (keep `2023-06-01` the default until a major bump). Then drop this entry.
+Read in full on 2026-12-12 (`anthropic-sdk-python` v2.0.0 to v2.20.0; almost all of it is Admin, Managed Agents
+and platform-client work this SDK does not cover). What it leaves for this SDK, in the order it limits a caller:
+
+- **A 429 that will not clear is `.rateLimited`.** The API docs say a spend-cap 429 carries
+  `error.details.error_code = "enforced_spend_limit_reached"` and "keeps failing until access resumes", so a caller
+  must stop retrying it. `AnthropicError.from(response:)` turns every 429 into `.rateLimited(retryAfter:)`, which
+  carries no body, so the code (now decoded on `APIError`, 2026-12-12) is out of reach for exactly the error where it
+  matters. Adding a payload to the case breaks every `switch`; the additive options are a new case with the body (also
+  breaking for exhaustive switches), or a `bodyAPIError` accessor on `AnthropicError` that reads the body kept on
+  `.rateLimited`'s behalf. Decide, then build; the retry policy should also stop retrying a code that names a limit.
+- **A stream silent for five minutes ends.** v2.19.0 raises its timeout error after 5 minutes without data (10 before).
+  `ClientConfiguration.timeout` bounds the gap between packets already, so check what the default is here and whether
+  a silent but open connection ever ends.
+- **`ANTHROPIC_CUSTOM_HEADERS`, `anthropic-workspace-id` and `anthropic-user-profile-id`** (v2.4 to v2.18): headers the
+  Python clients send. Not here; `ClientOptions.additionalHeaders` covers all three by hand.
+- **API version `2026-10-21`** (v2.0.0): still not adopted, and `2023-06-01` stays the default until a major bump. It
+  removes `temperature`, `top_p` and `top_k`. Whether `ClientConfiguration` should offer an opt-in is undecided.
 
 ## Skill version create and delete are untested against the real API
 

@@ -63,7 +63,7 @@ extension MessageStream {
                 break
             case .error(let e):
                 throw AnthropicError.apiError(
-                    APIError(type: "error", error: .init(type: e.error.type, message: e.error.message))
+                    APIError(type: "error", error: .init(type: e.error.type, message: e.error.message, details: e.error.details))
                 )
             }
         }

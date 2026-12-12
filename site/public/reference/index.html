@@ -172,7 +172,7 @@
 </tr>
 <tr>
 <td><code>rateLimited(retryAfter:)</code></td>
-<td>HTTP 429, after retries.</td>
+<td>HTTP 429, after retries. The body is not kept, so a 429 that names a spend limit looks like any other.</td>
 </tr>
 <tr>
 <td><code>apiError(APIError)</code></td>
@@ -204,6 +204,7 @@
 </tr>
 </tbody>
 </table></div>
+<p>An <code>APIError</code> has <code>error.type</code>, <code>error.message</code>, <code>requestId</code> and, when the API names the cause, <code>errorCode</code> (<code>error.details.error_code</code>, for example <code>image_dimensions_too_large</code>). The set of codes grows, so handle the ones you know and fall back to <code>error.type</code> for the rest.</p>
 <p>Three things can reach your <code>catch</code> as another type: <code>CancellationError</code> when a task is cancelled during a retry delay, <code>DecodingError</code> from <code>batches.results</code>, and a file-system error from <code>SkillFile.directory(at:)</code>.</p>
 <p><code>apiError</code> does not carry the HTTP status or the request ID. 401, 403 and 429 do not carry the API's message.</p>
 <h2 id="pagination">Pagination</h2>
