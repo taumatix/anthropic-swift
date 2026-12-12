@@ -37,6 +37,8 @@ Not retried: network failures, timeouts, `messages.stream` and `batches.results`
 
 To turn retries off, set `maxRetries` to `0`, or use `RetryPolicy.Strategy.none`. In 0.13.0 and earlier `Strategy.none` does not do that: it retries at once, with no delay.
 
+A response's `x-should-retry` header decides over the status code: `false` stops the retries of a status that would be retried, and `true` retries one that would not. This applies after 0.13.0; before it the header was ignored.
+
 The `Retry-After` header is matched whatever its case after 0.13.0. In 0.13.0 and earlier only `retry-after` was: a proxy that sends `Retry-After` was ignored, the normal backoff applied and `rateLimited` carried `nil`.
 
 ## Errors
