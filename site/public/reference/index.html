@@ -150,7 +150,7 @@
 <h2 id="retries">Retries</h2>
 <p>Non-streaming requests, including <code>POST</code>s, are retried on HTTP 429, 500, 502, 503 and 529. The delay starts at 0.5 seconds and doubles, up to 30 seconds. A 429 with a <code>retry-after</code> header waits that long instead.</p>
 <p>Not retried: network failures, timeouts, <code>messages.stream</code> and <code>batches.results</code>.</p>
-<p>To turn retries off, set <code>maxRetries</code> to <code>0</code>. In 0.13.0, <code>RetryPolicy.Strategy.none</code> does not do that: it retries at once, with no delay.</p>
+<p>To turn retries off, set <code>maxRetries</code> to <code>0</code>, or use <code>RetryPolicy.Strategy.none</code>. In 0.13.0 and earlier <code>Strategy.none</code> does not do that: it retries at once, with no delay.</p>
 <p>The <code>retry-after</code> header is matched in lower case only. A proxy that sends <code>Retry-After</code> is ignored: the normal backoff applies and <code>rateLimited</code> carries <code>nil</code>.</p>
 <h2 id="errors">Errors</h2>
 <div class="table-wrap"><table>

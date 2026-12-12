@@ -18,13 +18,6 @@ the request. Only `[String: AnyJSONValue]` and `[AnyJSONValue]` are handled; eve
 
 **Shape:** encode other arrays and dictionaries, and throw on a value that cannot be encoded.
 
-## `RetryPolicy.Strategy.none` still retries
-
-**Today:** the strategy is documented as "No retries are performed", but with it and the default
-`maxRetries` a 500 was requested 3 times, with no delay. Reproduced with a mock.
-
-**Shape:** `shouldRetry` returns `false` for `.none`.
-
 ## `Retry-After` is read in lower case only
 
 **Today:** a 429 carrying `Retry-After` gives `rateLimited(retryAfter: nil)` and the normal backoff;
