@@ -10,14 +10,6 @@ API (no key on the build host). `Tests/AnthropicTests/Integration/README.md` is 
 Ordered by how much each entry limits real deployments, not by how interesting it is to build.
 Each entry says what breaks today, so it can be judged on its own.
 
-## `AnyJSONValue` silently encodes ordinary collections as `null`
-
-**Today:** `AnyJSONValue(["a": "b"])` in a `toolUse` input encodes as `null`. Reproduced by encoding
-the request. Only `[String: AnyJSONValue]` and `[AnyJSONValue]` are handled; everything else falls to
-`encodeNil`.
-
-**Shape:** encode other arrays and dictionaries, and throw on a value that cannot be encoded.
-
 ## Nothing bounds a whole request
 
 `ClientConfiguration.timeout` is `URLRequest.timeoutInterval`, which bounds the gap between packets

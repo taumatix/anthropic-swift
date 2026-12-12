@@ -98,6 +98,28 @@ final class RequestOptionsEndToEndTests: XCTestCase {
         XCTAssertNil(json["tool_choice"])
     }
 
+    /// A tool call replayed in the conversation carries its input as the caller built it, from ordinary
+    /// Swift collections; those used to reach the wire as `null`.
+    func testAToolUseInputBuiltFromOrdinaryCollectionsReachesTheWire() async throws {
+        let json = try await body(MessageRequest(
+            model: .claudeSonnet55,
+            messages: [
+                .user("weather?"),
+                .assistant([.toolUse(id: "toolu_1", name: "weather", input: [
+                    "city": AnyJSONValue("Paris"),
+                    "days": AnyJSONValue([1, 2, 3] as [Int]),
+                    "units": AnyJSONValue(["temp": "c", "wind": "kph"] as [String: String]),
+                ])]),
+                .user("go on"),
+            ], maxTokens: 16))
+        let messages = try XCTUnwrap(json["messages"] as? [[String: Any]])
+        let content = try XCTUnwrap(messages[1]["content"] as? [[String: Any]])
+        let input = try XCTUnwrap(content[0]["input"] as? [String: Any])
+        XCTAssertEqual(input["city"] as? String, "Paris")
+        XCTAssertEqual(input["days"] as? [Int], [1, 2, 3])
+        XCTAssertEqual(input["units"] as? NSDictionary, ["temp": "c", "wind": "kph"])
+    }
+
     func testAToolRoundTripsWithAndWithoutABreakpoint() throws {
         let plain = Tool(name: "t", inputSchema: .object(properties: [:]))
         let cached = Tool(name: "t", inputSchema: .object(properties: [:]), cacheControl: CacheControl())

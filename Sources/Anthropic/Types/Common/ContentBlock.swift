@@ -296,23 +296,46 @@ public struct AnyJSONValue: @unchecked Sendable, Codable, Equatable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         switch value {
+        case is NSNull: try container.encodeNil()
+        case let v as AnyJSONValue: try container.encode(v)
         case let v as String: try container.encode(v)
         case let v as Double: try container.encode(v)
         case let v as Int: try container.encode(v)
         case let v as Bool: try container.encode(v)
         case let v as [String: AnyJSONValue]: try container.encode(v)
         case let v as [AnyJSONValue]: try container.encode(v)
-        default: try container.encodeNil()
+        case let v as [String: Any]: try container.encode(v.mapValues { AnyJSONValue($0) })
+        case let v as [Any]: try container.encode(v.map { AnyJSONValue($0) })
+        case let v as any BinaryInteger:
+            if let exact = Int(exactly: v) { try container.encode(exact) } else { try container.encode(Double(v)) }
+        case let v as any BinaryFloatingPoint: try container.encode(Double(v))
+        default:
+            // Not JSON: failing says so, where `null` would send the request with the value gone.
+            throw EncodingError.invalidValue(
+                value,
+                EncodingError.Context(
+                    codingPath: container.codingPath,
+                    debugDescription: "AnyJSONValue cannot encode a value of type \(type(of: value))"))
         }
     }
 
     public static func == (lhs: AnyJSONValue, rhs: AnyJSONValue) -> Bool {
-        // Simple structural equality for testing
         switch (lhs.value, rhs.value) {
         case (let l as String, let r as String): return l == r
-        case (let l as Double, let r as Double): return l == r
         case (let l as Bool, let r as Bool): return l == r
         case (is NSNull, is NSNull): return true
+        case (let l as AnyJSONValue, _): return l == rhs
+        case (_, let r as AnyJSONValue): return lhs == r
+        case (let l as [String: Any], let r as [String: Any]):
+            return l.count == r.count && l.allSatisfy { key, value in
+                r[key].map { AnyJSONValue(value) == AnyJSONValue($0) } ?? false
+            }
+        case (let l as [Any], let r as [Any]):
+            return l.count == r.count && zip(l, r).allSatisfy { AnyJSONValue($0) == AnyJSONValue($1) }
+        case (let l as Double, let r as Double): return l == r
+        case (let l as Int, let r as Int): return l == r
+        case (let l as Int, let r as Double): return Double(l) == r
+        case (let l as Double, let r as Int): return l == Double(r)
         default: return false
         }
     }

@@ -24,6 +24,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- **`AnyJSONValue` encodes ordinary collections, and fails on what it cannot encode.** `AnyJSONValue(["a": "b"])` and `AnyJSONValue([1, 2, 3])`, in a tool input you send back, were encoded as `null`: only `[String: AnyJSONValue]` and `[AnyJSONValue]` were. Any array or dictionary of values it can encode now goes out as JSON, and so do the other integer and floating-point types. A value that is not JSON (a `Date`, a struct) now throws `EncodingError.invalidValue` where it used to become `null` with no error, so a request that carried one now fails to encode. Two `AnyJSONValue` collections also compare by content.
 - **`Retry-After` and `request-id` are read whatever the case of their names.** Only the lower-case names were, so behind a proxy that sends `Retry-After` a 429 got the normal backoff and `rateLimited(retryAfter:)` carried nil, and `requestID` was nil.
 - **`RetryPolicy.Strategy.none` retries nothing.** It is documented as "no retries", but with the default `maxRetries` a 500 was sent four times, at once. It is now sent once. Set `maxRetries` to `0` for the same effect on any strategy.
 - **`.claudeSonnet45` and `.claude4Sonnet` say Sonnet 4.5 is retired.** Their docs and warnings still said it retired on 2026-11-30. It did: a request that names it now fails. The constants still send `claude-sonnet-4-5`; move to `.claudeSonnet55`.
