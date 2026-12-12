@@ -31,8 +31,10 @@ and platform-client work this SDK does not cover). What it leaves for this SDK, 
   breaking for exhaustive switches), or a `bodyAPIError` accessor on `AnthropicError` that reads the body kept on
   `.rateLimited`'s behalf. Decide, then build; the retry policy should also stop retrying a code that names a limit.
 - **A stream silent for five minutes ends.** v2.19.0 raises its timeout error after 5 minutes without data (10 before).
-  `ClientConfiguration.timeout` bounds the gap between packets already, so check what the default is here and whether
-  a silent but open connection ever ends.
+  Here `ClientConfiguration.timeout` is `URLRequest.timeoutInterval`, 600 seconds by default (read in
+  `ClientConfiguration.swift`, 2026-12-12), so a silent but open connection ends after 10 minutes with
+  `AnthropicError.timeout`: the Python SDK's old limit. Whether to lower the default to five minutes is a choice about
+  long quiet turns that nobody has made; a caller can set `timeout: 300` today. Not run against a real stalled stream.
 - **`ANTHROPIC_CUSTOM_HEADERS`, `anthropic-workspace-id` and `anthropic-user-profile-id`** (v2.4 to v2.18): headers the
   Python clients send. Not here; `ClientOptions.additionalHeaders` covers all three by hand.
 - **API version `2026-10-21`** (v2.0.0): still not adopted, and `2023-06-01` stays the default until a major bump. It
