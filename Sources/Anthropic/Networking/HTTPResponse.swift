@@ -29,11 +29,18 @@ public struct HTTPResponse: Sendable {
 
     /// The value of the `request-id` header returned by the Anthropic API.
     public var requestID: String? {
-        headers["request-id"]
+        header("request-id")
     }
 
     /// The value of the `Retry-After` header, parsed as a `TimeInterval`.
     public var retryAfter: TimeInterval? {
-        headers["retry-after"].flatMap { Double($0) }
+        header("retry-after").flatMap { Double($0) }
+    }
+
+    /// The value of a header, whatever the case of its name: HTTP names are case-insensitive, and a
+    /// proxy may send `Retry-After` where the API sends `retry-after`.
+    private func header(_ name: String) -> String? {
+        if let exact = headers[name] { return exact }
+        return headers.first { $0.key.caseInsensitiveCompare(name) == .orderedSame }?.value
     }
 }

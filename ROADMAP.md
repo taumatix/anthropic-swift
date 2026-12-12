@@ -18,14 +18,6 @@ the request. Only `[String: AnyJSONValue]` and `[AnyJSONValue]` are handled; eve
 
 **Shape:** encode other arrays and dictionaries, and throw on a value that cannot be encoded.
 
-## `Retry-After` is read in lower case only
-
-**Today:** a 429 carrying `Retry-After` gives `rateLimited(retryAfter: nil)` and the normal backoff;
-`retry-after` is honoured. Reproduced against a loopback server, unary and streaming. Matters behind a
-proxy that capitalises header names.
-
-**Shape:** match header names case-insensitively in `HTTPResponse.retryAfter` and `requestID`.
-
 ## Nothing bounds a whole request
 
 `ClientConfiguration.timeout` is `URLRequest.timeoutInterval`, which bounds the gap between packets

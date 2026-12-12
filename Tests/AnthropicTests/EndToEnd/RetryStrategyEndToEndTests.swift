@@ -47,5 +47,30 @@ final class RetryStrategyEndToEndTests: XCTestCase {
             maxRetries: 2)
         XCTAssertEqual(count, 3, "the first request and two retries")
     }
+
+    /// A proxy that capitalises header names sent `Retry-After`, which was ignored: `retry-after` only
+    /// was honoured, so `rateLimited` carried nil.
+    func testRetryAfterIsReadWhateverItsCase() async throws {
+        for name in ["Retry-After", "retry-after", "RETRY-AFTER"] {
+            let server = try LoopbackHTTPServer { _ in
+                LoopbackHTTPServer.Response(
+                    status: 429, headers: [name: "7"],
+                    body: Data(#"{"type":"error","error":{"type":"rate_limit_error","message":"slow down"}}"#.utf8))
+            }
+            self.server = server
+            let baseURL = try await server.start()
+            let client = AnthropicClient(
+                apiKey: "test-key",
+                options: ClientOptions(apiKey: "test-key").baseURL(baseURL).maxRetries(0))
+            do {
+                _ = try await client.messages.create(MessageRequest(
+                    model: .claudeSonnet55, messages: [.user("hi")], maxTokens: 16))
+                XCTFail("a 429 must fail")
+            } catch AnthropicError.rateLimited(let retryAfter) {
+                XCTAssertEqual(retryAfter, 7, "header \(name)")
+            }
+            server.stop()
+        }
+    }
 }
 #endif
