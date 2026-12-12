@@ -44,7 +44,7 @@ Describe each tool with a JSON schema. When the model wants one, `stopReason` is
 
 Details that the types do not tell you:
 
-- Tool input arrives as `[String: AnyJSONValue]`. Read `.value` and cast it. Every JSON number is a `Double`, so `as? Int` returns `nil`.
+- Tool input arrives as `[String: AnyJSONValue]`. Read `.value` and cast it. Every JSON number is a `Double`, so `as? Int` returns `nil`. To send one back, `AnyJSONValue` takes strings, numbers, booleans, `NSNull` and arrays and dictionaries of them. Up to 0.13.0 an array or dictionary of anything but `AnyJSONValue` was sent as `null`; after it, a value that is not JSON throws.
 - To describe a string property, write `.string(enumValues: nil, description:)`. `.string()` and `.string(enum:)` give no description.
 - To forbid tools, write `toolChoice: .disabled` (after 0.13.0), or `toolChoice: ToolChoice.none` on any version. A bare `.none` means "no value" to Swift, and nothing is sent.
 - The loop above has no limit. Add one before using it with tools that cost money or change things.
