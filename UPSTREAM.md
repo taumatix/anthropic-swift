@@ -46,7 +46,7 @@ API you are calling.
   kind: github-release
   repo: anthropics/anthropic-sdk-python
   tag: v2.20.0
-  checked: 2026-12-12
+  checked: 2026-12-14
   note: >-
     not ported from, but read as the reference for new API surface — what it gains,
     this lacks. v1.8.0 (2026-09-22) added claude-opus-5-5, inline tool definitions
@@ -84,7 +84,7 @@ API you are calling.
 - name: model-ids
   kind: literal
   value: "fable-5-2, opus-5-5, sonnet-5-5, haiku-5-5"
-  checked: 2026-12-13
+  checked: 2026-12-14
   note: >-
     the four current models per the docs' comparison table (re-read 2026-12-13: the models overview page names these
     four `claude-` IDs and no others, and Model.swift has all four; 2026-11-13: Fable 5.2,
