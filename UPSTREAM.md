@@ -84,9 +84,10 @@ API you are calling.
 - name: model-ids
   kind: literal
   value: "fable-5-2, opus-5-5, sonnet-5-5, haiku-5-5"
-  checked: 2026-11-26
+  checked: 2026-12-13
   note: >-
-    the four current models per the docs' comparison table (re-read 2026-11-13: Fable 5.2,
+    the four current models per the docs' comparison table (re-read 2026-12-13: the models overview page names these
+    four `claude-` IDs and no others, and Model.swift has all four; 2026-11-13: Fable 5.2,
     `claude-fable-5-2`, replaced Fable 5.1; Mythos 5.2 appears too); Model.swift carries
     these plus every legacy ID. A model released later still works — Model takes an
     arbitrary string — so this pin costs autocomplete, not functionality.
