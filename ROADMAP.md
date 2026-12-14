@@ -164,9 +164,9 @@ answer. Deprecation belongs in the type, not in a changelog.
 
 ## Surface gaps against the official SDK
 
-**Today:** `UPSTREAM.md` pins `anthropic-sdk-python` at `v2.20.0` (read 2026-12-12) as a surface reference, but
+**Today:** `UPSTREAM.md` pins `anthropic-sdk-python` at `v2.21.0` (read 2026-12-15) as a surface reference, but
 nothing compares the two. One more from its v2.19.0 notes, found absent by searching `Sources/`: **refusal categories**, where
-`cryptanalysis` is new; there is no refusal type here to extend. (`x-should-retry`, from v2.17.0, is honoured since
+`cryptanalysis` is new; there is no refusal type here to extend. One more, from v2.21.0: the batch, skill, skill-version and invite delete responses add `message_batch_id`, `skill_id`, `skill_version_id` and `invite_id` and deprecate `id`; `id` still holds the same value, so nothing here breaks, and the new fields are an optional addition to each response type. (`x-should-retry`, from v2.17.0, is honoured since
 2026-12-12; a dropped response body is not retried here at all, so that half has nothing to port.) The SDK claims all GA APIs plus Files, Skills and Admin; whether that
 is still true after an upstream release is unverified.
 

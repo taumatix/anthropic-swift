@@ -45,8 +45,8 @@ API you are calling.
 - name: anthropic-sdk-python
   kind: github-release
   repo: anthropics/anthropic-sdk-python
-  tag: v2.20.0
-  checked: 2026-12-14
+  tag: v2.21.0
+  checked: 2026-12-15
   note: >-
     not ported from, but read as the reference for new API surface — what it gains,
     this lacks. v1.8.0 (2026-09-22) added claude-opus-5-5, inline tool definitions
@@ -78,8 +78,12 @@ API you are calling.
     streams, user-profile resources; nothing for Messages, Files or Skills. v2.19.0 adds the
     `inference_geo_required` error code on messages (error types are plain strings here), a
     `cryptanalysis` refusal category, async tools and tool-result `status` (Managed Agents), and removes the
-    retired Claude Mythos Preview model (no constant here). v2.20.0 is Admin reports. Not here, and on
-    ROADMAP.md's surface-gaps entry: refusal categories. `x-should-retry` is honoured since 2026-12-12.
+    retired Claude Mythos Preview model (no constant here). v2.20.0 is Admin reports.
+    Read 2026-12-15 up to v2.21.0 (release notes): its delete responses gain `skill_id`, `skill_version_id`,
+    `message_batch_id` and `invite_id` and mark `id` deprecated, saying `id` always has the same value, so the
+    `id` decoded here keeps working; the rest is plugins and Admin keys, spend-limit and usage-report fields,
+    webhook event ids, and Python-only fixes. Not here, and on
+    ROADMAP.md's surface-gaps entry: refusal categories, and the new delete-response id fields. `x-should-retry` is honoured since 2026-12-12.
 
 - name: model-ids
   kind: literal
