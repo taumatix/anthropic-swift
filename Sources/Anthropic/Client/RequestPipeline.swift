@@ -36,7 +36,7 @@ public final class RequestPipeline: Sendable {
         try BaseURLPolicy.validate(configuration.baseURL, allowsInsecure: configuration.allowsInsecureBaseURL)
         var attempt = 0
         while true {
-            let prepared = prepare(request, isAdmin: isAdminPath(request.path))
+            let prepared = try prepare(request, isAdmin: isAdminPath(request.path))
             let response = try await configuration.httpClient.send(prepared)
 
             // Before anything reads the body, including error mapping and retry: a foreign
@@ -69,7 +69,12 @@ public final class RequestPipeline: Sendable {
         } catch {
             return AsyncThrowingStream { $0.finish(throwing: error) }
         }
-        let prepared = prepare(request, isAdmin: false)
+        let prepared: HTTPRequest
+        do {
+            prepared = try prepare(request, isAdmin: false)
+        } catch {
+            return AsyncThrowingStream { $0.finish(throwing: error) }
+        }
         let baseURL = configuration.baseURL
         return configuration.httpClient.stream(prepared, validatingResponseFrom: { url in
             if let refusal = ResponseOrigin.refusal(for: url, baseURL: baseURL) {
@@ -80,14 +85,14 @@ public final class RequestPipeline: Sendable {
 
     // MARK: - Helpers
 
-    private func prepare(_ request: HTTPRequest, isAdmin: Bool) -> HTTPRequest {
+    private func prepare(_ request: HTTPRequest, isAdmin: Bool) throws -> HTTPRequest {
         var req = request
         req.baseURL = configuration.baseURL
         // A timeout the service set on the request wins; otherwise the configuration's applies.
         if req.timeout == nil {
             req.timeout = configuration.timeout
         }
-        let apiKey = isAdmin ? (configuration.adminAPIKey ?? configuration.apiKey) : configuration.apiKey
+        let apiKey = try Self.headerValue(forKey: isAdmin ? (configuration.adminAPIKey ?? configuration.apiKey) : configuration.apiKey)
 
         var headers: [String: String] = [
             "x-api-key": apiKey,
@@ -103,6 +108,22 @@ public final class RequestPipeline: Sendable {
         headers = HeaderBuilder.merge(base: headers, additional: request.headers)
         req.headers = headers
         return req
+    }
+
+    /// The key as it goes into `x-api-key`, without the spaces and line breaks around it. A key read
+    /// from a file or `$(cat key)` usually ends in a newline, and URLSession on macOS leaves a header
+    /// with such a value off the request, so the API answers that the key is missing. A line break
+    /// inside the key cannot be repaired by trimming and is refused, as is a key that is only
+    /// whitespace. The message never contains the key.
+    static func headerValue(forKey key: String) throws -> String {
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty && !key.isEmpty {
+            throw AnthropicError.invalidRequest("the API key is only whitespace")
+        }
+        if trimmed.contains(where: { $0.isNewline }) {
+            throw AnthropicError.invalidRequest("the API key contains a line break")
+        }
+        return trimmed
     }
 
     private func isAdminPath(_ path: String) -> Bool {
