@@ -45,7 +45,7 @@ API you are calling.
 - name: anthropic-sdk-python
   kind: github-release
   repo: anthropics/anthropic-sdk-python
-  tag: v2.21.0
+  tag: v2.22.0
   checked: 2026-12-16
   note: >-
     not ported from, but read as the reference for new API surface — what it gains,
@@ -84,6 +84,10 @@ API you are calling.
     `id` decoded here keeps working; the rest is plugins and Admin keys, spend-limit and usage-report fields,
     webhook event ids, and Python-only fixes. Not here, and on
     ROADMAP.md's surface-gaps entry: refusal categories, and the new delete-response id fields. `x-should-retry` is honoured since 2026-12-12.
+    Read 2026-12-16 up to v2.22.0 (release notes): Bedrock caller types and token counting, telemetry destinations
+    leaving beta, and plugin analytics are Admin or Bedrock surface, out of scope here. The one item that applies
+    is the client trimming the API key and keeping it out of header errors; this client sends the key as given, and
+    what a trailing newline does to the request is untested. That is a ROADMAP.md entry.
 
 - name: model-ids
   kind: literal
