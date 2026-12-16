@@ -104,7 +104,7 @@ public final class RequestPipeline: Sendable {
             headers["content-type"] = "application/json"
         }
         // Merge: request headers take precedence over pipeline defaults
-        headers = HeaderBuilder.merge(base: headers, additional: configuration.additionalHeaders)
+        headers = HeaderBuilder.merge(base: headers, additional: try Self.sanitized(additionalHeaders: configuration.additionalHeaders))
         headers = HeaderBuilder.merge(base: headers, additional: request.headers)
         req.headers = headers
         return req
@@ -124,6 +124,27 @@ public final class RequestPipeline: Sendable {
             throw AnthropicError.invalidRequest("the API key contains a line break")
         }
         return trimmed
+    }
+
+    /// `additionalHeaders` with the whitespace and line breaks around each value removed. URLSession on
+    /// macOS leaves a header whose value has a line break in it off the request, silently, so a value
+    /// read from a file would never arrive. A line break inside a name or a value cannot be repaired
+    /// by trimming and fails the request. The message names the header and never quotes a value,
+    /// which may be a secret.
+    static func sanitized(additionalHeaders: [String: String]) throws -> [String: String] {
+        var result: [String: String] = [:]
+        for (name, value) in additionalHeaders {
+            let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmedValue = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmedName.contains(where: { $0.isNewline }) {
+                throw AnthropicError.invalidRequest("an additional header name contains a line break")
+            }
+            if trimmedValue.contains(where: { $0.isNewline }) {
+                throw AnthropicError.invalidRequest("the additional header \(trimmedName) contains a line break")
+            }
+            result[trimmedName] = trimmedValue
+        }
+        return result
     }
 
     private func isAdminPath(_ path: String) -> Bool {

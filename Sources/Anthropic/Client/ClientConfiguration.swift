@@ -52,7 +52,8 @@ public struct ClientConfiguration: Sendable {
     /// The retry policy determining when and how to retry failed requests.
     public var retryPolicy: RetryPolicy
 
-    /// Additional headers merged into every request.
+    /// Additional headers merged into every request. Spaces and line breaks around a name or value are
+    /// not sent; a line break inside one fails the request with ``AnthropicError/invalidRequest(_:)``.
     public var additionalHeaders: [String: String]
 
     /// The HTTP client used for networking. Override in tests with `MockHTTPClient`.

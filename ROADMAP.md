@@ -18,14 +18,6 @@ streaming API, whose turns can legitimately run for many minutes, but no caller 
 either way. If one does, the shape is a separate, opt-in total deadline, not a change to
 `timeout`: a caller's own Task cancellation already ends a request.
 
-## Another header value with a newline in it is dropped without a word
-
-2026-12-16, while trimming the API key: URLSession on macOS sent a request whose `x-api-key` value ended in `\n` with that header
-left off, and no error. The same would hold for any header this SDK passes on from a caller, such as the values in
-`ClientConfiguration.additionalHeaders` (an `anthropic-beta` list built from a file, say), which `RequestPipeline` sends as
-given. That is a prediction from one header, so test `additionalHeaders` with a trailing newline the way
-`APIKeyWhitespaceTests` tests the key, and if it is dropped, trim it the same way and refuse a newline inside it.
-
 ## A spend-limit 429 reads as a rate limit, and what else v2.0 to v2.20 leave open
 
 Read in full on 2026-12-12 (`anthropic-sdk-python` v2.0.0 to v2.20.0; almost all of it is Admin, Managed Agents
