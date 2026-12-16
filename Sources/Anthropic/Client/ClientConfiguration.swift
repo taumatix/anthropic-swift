@@ -5,7 +5,9 @@ import Foundation
 /// Construct via `ClientConfiguration(apiKey:)` for defaults, or customize
 /// individual properties before passing to `AnthropicClient(configuration:)`.
 public struct ClientConfiguration: Sendable {
-    /// The API key used for authentication.
+    /// The API key used for authentication. Spaces and line breaks around it are not sent (a key read
+    /// from a file usually ends in a newline); a line break inside it fails the request with
+    /// ``AnthropicError/invalidRequest(_:)``.
     public var apiKey: String
 
     /// An optional separate key for the Admin/Organization API.

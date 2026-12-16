@@ -18,16 +18,13 @@ streaming API, whose turns can legitimately run for many minutes, but no caller 
 either way. If one does, the shape is a separate, opt-in total deadline, not a change to
 `timeout`: a caller's own Task cancellation already ends a request.
 
-## An API key read from a file or a variable keeps its trailing newline
+## Another header value with a newline in it is dropped without a word
 
-`RequestPipeline` sends `configuration.apiKey` as `x-api-key` exactly as given. A key read from a file
-or `export`ed with `$(cat key)` usually ends in `\n`, which is not a valid header value. What URLSession does with it
-(refuse the request, drop the header, or send it malformed) has not been tested here, so write that test first and
-record the answer. anthropic-sdk-python
-v2.22.0 (2026-12-16) now trims the key and keeps it out of header errors. Trim whitespace and newlines at
-the end of `ClientConfiguration.init` for both `apiKey` and `adminAPIKey`, leave a newline inside the key
-as an error, and make sure no error text carries the key. Test with a key that ends in `\n` against the
-mock client.
+2026-12-16, while trimming the API key: URLSession on macOS sent a request whose `x-api-key` value ended in `\n` with that header
+left off, and no error. The same would hold for any header this SDK passes on from a caller, such as the values in
+`ClientConfiguration.additionalHeaders` (an `anthropic-beta` list built from a file, say), which `RequestPipeline` sends as
+given. That is a prediction from one header, so test `additionalHeaders` with a trailing newline the way
+`APIKeyWhitespaceTests` tests the key, and if it is dropped, trim it the same way and refuse a newline inside it.
 
 ## A spend-limit 429 reads as a rate limit, and what else v2.0 to v2.20 leave open
 
