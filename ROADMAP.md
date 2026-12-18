@@ -164,7 +164,7 @@ answer. Deprecation belongs in the type, not in a changelog.
 
 ## Surface gaps against the official SDK
 
-**Today:** `UPSTREAM.md` pins `anthropic-sdk-python` at `v2.21.0` (read 2026-12-15) as a surface reference, but
+**Today:** `UPSTREAM.md` pins `anthropic-sdk-python` at `v2.23.0` (read 2026-12-19) as a surface reference, but
 nothing compares the two. One more from its v2.19.0 notes, found absent by searching `Sources/`: **refusal categories**, where
 `cryptanalysis` is new; there is no refusal type here to extend. One more, from v2.21.0: the batch, skill, skill-version and invite delete responses add `message_batch_id`, `skill_id`, `skill_version_id` and `invite_id` and deprecate `id`; `id` still holds the same value, so nothing here breaks, and the new fields are an optional addition to each response type. (`x-should-retry`, from v2.17.0, is honoured since
 2026-12-12; a dropped response body is not retried here at all, so that half has nothing to port.) The SDK claims all GA APIs plus Files, Skills and Admin; whether that
@@ -174,7 +174,8 @@ Two named gaps from v1.8.0's release notes (2026-09-22), neither implemented her
 covered by issue #4's `MessageRequest` catalogue: **inline tool definitions** and **MCP tool-list
 pinning**, both beta. The `anthropic-beta` enum read on 2026-09-24 carries `inline-tools-2026-09-15`
 and `mcp-client-2026-09-15`, which is where a reader can check what they are before anyone builds
-them here.
+them here. v2.23.0 (2026-12-18) sends `mcp-client-2026-11-21` in place of earlier MCP beta headers and lets the content of a beta
+`mcp_tool_result` hold image blocks as well as text, so an MCP connector built from the 09-15 header would already be out of date.
 
 Two more from v1.9.0 (2026-09-28), both on the Messages API this SDK covers. The **thinking
 parameter** is done (2026-10-09), `between_tools` included. So is the diff of `MessageRequest` against
