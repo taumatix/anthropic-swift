@@ -174,7 +174,8 @@ Two named gaps from v1.8.0's release notes (2026-09-22), neither implemented her
 covered by issue #4's `MessageRequest` catalogue: **inline tool definitions** and **MCP tool-list
 pinning**, both beta. The `anthropic-beta` enum read on 2026-09-24 carries `inline-tools-2026-09-15`
 and `mcp-client-2026-09-15`, which is where a reader can check what they are before anyone builds
-them here.
+them here. v2.23.0 (2026-12-18) sends `mcp-client-2026-11-21` in place of earlier MCP beta headers and lets the content of a beta
+`mcp_tool_result` hold image blocks as well as text, so an MCP connector built from the 09-15 header would already be out of date.
 
 Two more from v1.9.0 (2026-09-28), both on the Messages API this SDK covers. The **thinking
 parameter** is done (2026-10-09), `between_tools` included. So is the diff of `MessageRequest` against

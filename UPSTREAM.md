@@ -45,8 +45,8 @@ API you are calling.
 - name: anthropic-sdk-python
   kind: github-release
   repo: anthropics/anthropic-sdk-python
-  tag: v2.22.0
-  checked: 2026-12-16
+  tag: v2.23.0
+  checked: 2026-12-19
   note: >-
     not ported from, but read as the reference for new API surface — what it gains,
     this lacks. v1.8.0 (2026-09-22) added claude-opus-5-5, inline tool definitions
@@ -88,6 +88,12 @@ API you are calling.
     leaving beta, and plugin analytics are Admin or Bedrock surface, out of scope here. The one item that applies
     is the client trimming the API key and keeping it out of header errors; this client sends the key as given, and
     what a trailing newline does to the request is untested. That is a ROADMAP.md entry.
+    Read 2026-12-19 up to v2.23.0 (release notes): the one item for the Messages API is images in MCP tool results, with
+    the beta header `mcp-client-2026-11-21` sent in place of earlier MCP ones and the items of a beta `mcp_tool_result`
+    now text or image blocks; this SDK has no MCP connector types (ROADMAP.md names it as a gap). The rest is Admin and
+    analytics fields, new error codes (plain strings here), a `none` value for a Workspace's safeguards storage, delete
+    responses with an `*_id` field beside a deprecated `id` (same shape as v2.21.0), and Python-only fixes to its
+    agent toolset, Bedrock, Foundry and TLS. The API key trim it shipped in v2.22.0 is done here (#73, #74).
 
 - name: model-ids
   kind: literal
