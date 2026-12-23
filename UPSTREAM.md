@@ -45,8 +45,8 @@ API you are calling.
 - name: anthropic-sdk-python
   kind: github-release
   repo: anthropics/anthropic-sdk-python
-  tag: v2.23.0
-  checked: 2026-12-19
+  tag: v2.25.0
+  checked: 2026-12-24
   note: >-
     not ported from, but read as the reference for new API surface — what it gains,
     this lacks. v1.8.0 (2026-09-22) added claude-opus-5-5, inline tool definitions
@@ -94,13 +94,25 @@ API you are calling.
     analytics fields, new error codes (plain strings here), a `none` value for a Workspace's safeguards storage, delete
     responses with an `*_id` field beside a deprecated `id` (same shape as v2.21.0), and Python-only fixes to its
     agent toolset, Bedrock, Foundry and TLS. The API key trim it shipped in v2.22.0 is done here (#73, #74).
+    Read 2026-12-24 up to v2.25.0 (release notes): v2.24.0 adds `claude-opus-5-6` and `claude-sonnet-5-6`, the
+    `schema_enforcement_failed` stop reason, thinking titles (beta), the `cmek_not_approved` error code (plain string
+    here) and more `*_id` delete-response fields beside a deprecated `id`. The two models are added here
+    (`Model.claudeOpus56`, `Model.claudeSonnet56`). Not here, and on ROADMAP.md's surface-gaps entry: the
+    `schema_enforcement_failed` stop reason, whose handling in `StopReason` has not been read. v2.25.0 adds the
+    `resumption-2026-10-08` beta (continue a response that stopped at a limit; `server_timeout_minutes`), a beta
+    `stop_details` that becomes a union, a `BetaIncompleteContentBlock` in beta `content_block_stop`, Claude Tag Bundles,
+    and Python-only middleware, tool-runner and cloud-client fixes. This SDK sends no beta that names resumption, so
+    none of it is reachable here yet.
 
 - name: model-ids
   kind: literal
-  value: "fable-5-2, opus-5-5, sonnet-5-5, haiku-5-5"
-  checked: 2026-12-14
+  value: "fable-5-2, opus-5-6, sonnet-5-6, haiku-5-5"
+  checked: 2026-12-24
   note: >-
-    the four current models per the docs' comparison table (re-read 2026-12-13: the models overview page names these
+    the four current models per the docs' "Latest models" table. Re-read 2026-12-24: the page names
+    `claude-fable-5-2`, `claude-opus-5-6`, `claude-sonnet-5-6` and `claude-haiku-5-5`, so Opus and Sonnet moved from 5.5
+    to 5.6 and Model.swift gained `claudeOpus56` and `claudeSonnet56` that day; the SDK's v2.24.0 (2026-12-21) added them
+    too. Before that (re-read 2026-12-13: the models overview page names these
     four `claude-` IDs and no others, and Model.swift has all four; 2026-11-13: Fable 5.2,
     `claude-fable-5-2`, replaced Fable 5.1; Mythos 5.2 appears too); Model.swift carries
     these plus every legacy ID. A model released later still works — Model takes an

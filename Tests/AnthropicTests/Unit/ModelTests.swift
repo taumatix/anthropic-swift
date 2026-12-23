@@ -14,6 +14,10 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(Model.claudeFable52.rawValue, "claude-fable-5-2")
         XCTAssertEqual(Model.claudeMythos52.rawValue, "claude-mythos-5-2")
         XCTAssertEqual(Model.claudeFable51.rawValue, "claude-fable-5-1")
+        // Opus 5.6 and Sonnet 5.6 join the docs' "Latest models" table, whose "Claude API ID" row
+        // reads `claude-opus-5-6` and `claude-sonnet-5-6`, read 2026-12-24; the SDK's v2.24.0 adds both.
+        XCTAssertEqual(Model.claudeOpus56.rawValue, "claude-opus-5-6")
+        XCTAssertEqual(Model.claudeSonnet56.rawValue, "claude-sonnet-5-6")
         XCTAssertEqual(Model.claudeOpus55.rawValue, "claude-opus-5-5")
         XCTAssertEqual(Model.claudeSonnet55.rawValue, "claude-sonnet-5-5")
         XCTAssertEqual(Model.claudeHaiku55.rawValue, "claude-haiku-5-5")

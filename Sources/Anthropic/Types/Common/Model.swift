@@ -33,7 +33,7 @@ public struct Model: RawRepresentable, Sendable, Hashable, Codable, ExpressibleB
     // `claude35Sonnet` below are both named after the ID they carry.
 
     /// Claude Fable 5.2 — for demanding reasoning and long-horizon agentic work, or when evals on
-    /// ``claudeOpus55`` at higher effort still fall short. 1M context, 128K max output.
+    /// ``claudeOpus56`` at higher effort still fall short. 1M context, 128K max output.
     public static let claudeFable52 = Model(rawValue: "claude-fable-5-2")
 
     /// Claude Mythos 5.2 — the same model as ``claudeFable52``, invite only through Project
@@ -44,8 +44,11 @@ public struct Model: RawRepresentable, Sendable, Hashable, Codable, ExpressibleB
     /// Requires 30-day data retention; not available under ZDR.
     public static let claudeFable51 = Model(rawValue: "claude-fable-5-1")
 
-    /// Claude Opus 5.5 — the default choice for most workloads, and for long-running agentic
-    /// coding and knowledge work. 1M context, 128K max output.
+    /// Claude Opus 5.6 — the current Opus, listed with Fable 5.2, Sonnet 5.6 and Haiku 5.5 as the
+    /// latest models in Anthropic's model overview (read 2026-12-24).
+    public static let claudeOpus56 = Model(rawValue: "claude-opus-5-6")
+
+    /// Claude Opus 5.5 — superseded by ``claudeOpus56``. 1M context, 128K max output.
     public static let claudeOpus55 = Model(rawValue: "claude-opus-5-5")
 
     /// Claude Mythos 5.1 — the same model as ``claudeFable51``, invite only through Project
@@ -59,7 +62,7 @@ public struct Model: RawRepresentable, Sendable, Hashable, Codable, ExpressibleB
     /// Project Glasswing participants. Use ``claudeFable51`` unless your organization takes part.
     public static let claudeMythos5 = Model(rawValue: "claude-mythos-5")
 
-    /// Claude Opus 5 — superseded by ``claudeOpus55``; still available.
+    /// Claude Opus 5 — superseded by ``claudeOpus56``; still available.
     public static let claudeOpus5 = Model(rawValue: "claude-opus-5")
 
     /// Claude Opus 4.8 — the previous Opus generation.
@@ -74,8 +77,11 @@ public struct Model: RawRepresentable, Sendable, Hashable, Codable, ExpressibleB
     /// Claude Opus 4.5.
     public static let claudeOpus45 = Model(rawValue: "claude-opus-4-5")
 
-    /// Claude Sonnet 5.5 — the best combination of speed and intelligence. 1M context, 128K max
-    /// output.
+    /// Claude Sonnet 5.6 — the current Sonnet, listed with Fable 5.2, Opus 5.6 and Haiku 5.5 as
+    /// the latest models in Anthropic's model overview (read 2026-12-24).
+    public static let claudeSonnet56 = Model(rawValue: "claude-sonnet-5-6")
+
+    /// Claude Sonnet 5.5 — superseded by ``claudeSonnet56``. 1M context, 128K max output.
     public static let claudeSonnet55 = Model(rawValue: "claude-sonnet-5-5")
 
     /// Claude Sonnet 5 — superseded by ``claudeSonnet55``; still available.
