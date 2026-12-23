@@ -188,7 +188,9 @@ block type before building it. Also still missing: `container` (id or skills, ma
 `context_management`; the reference page did not list the last one, so check where it is documented. **Cache diagnostics** remain: the request takes `diagnostics: {previous_message_id}` (a
 string up to 256, or null to opt in), and the response carries `diagnostics.cache_miss_reason`, whose
 shape the reference excerpt read did not show. Also unchecked: `thinking` on `CountTokensRequest` and on
-batch request params.
+batch request params. **A stop reason:** anthropic-sdk-python v2.24.0 (2026-12-21) adds `schema_enforcement_failed`,
+and v2.25.0 adds it to the beta `stop_details` types. `StopReason` is string-backed, so the value already decodes;
+what is missing is the constant and the doc comment, which need the API reference's wording for when it occurs.
 
 **Shape:** diff this SDK's service methods against the official SDK's, record the result as
 entries here, and keep the comparison as a checked-in inventory rather than a one-off reading —

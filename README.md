@@ -157,16 +157,17 @@ print("Input tokens:", count.inputTokens)
 `Model` carries the wire ID as a plain string, so a model released after this SDK version works too:
 
 ```swift
-MessageRequest(model: .claudeOpus55, ...)                 // named constant
+MessageRequest(model: .claudeOpus56, ...)                 // named constant
 MessageRequest(model: "claude-some-future-model", ...)    // string literal, no SDK release needed
 ```
 
 | Constant | Wire ID |
 |---|---|
 | `.claudeFable5` | `claude-fable-5` |
+| `.claudeOpus56` / `.claudeOpus55` | `claude-opus-5-6` / `claude-opus-5-5` |
 | `.claudeOpus5` | `claude-opus-5` |
 | `.claudeOpus48` / `.claudeOpus47` / `.claudeOpus46` / `.claudeOpus45` | `claude-opus-4-8` … `-4-5` |
-| `.claudeSonnet55` | `claude-sonnet-5-5` |
+| `.claudeSonnet56` / `.claudeSonnet55` | `claude-sonnet-5-6` / `claude-sonnet-5-5` |
 | `.claudeSonnet5` | `claude-sonnet-5` |
 | `.claudeSonnet46` | `claude-sonnet-4-6` |
 | `.claudeHaiku45` | `claude-haiku-4-5` |
