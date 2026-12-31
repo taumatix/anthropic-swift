@@ -40,6 +40,30 @@ and platform-client work this SDK does not cover). What it leaves for this SDK, 
 - **API version `2026-10-21`** (v2.0.0): still not adopted, and `2023-06-01` stays the default until a major bump. It
   removes `temperature`, `top_p` and `top_k`. Whether `ClientConfiguration` should offer an opt-in is undecided.
 
+## The newest models answer `temperature` with a 400, and a request cannot ask for what is left of the Messages surface
+
+Moved here from issue #4 (2026-09-14, closed 2026-12-31 once its first half had shipped). The gaps from that
+catalogue that `Sources/` still lacks, read by searching it on 2026-12-31 and not re-checked against the current
+Messages reference, which is where to start:
+
+- **`temperature`, `topK` and `topP` on a model that rejects them.** Issue #4 said the API answers a 400 to these on
+  `claudeOpus5`, `claudeFable5`, `claudeOpus48` and `claudeSonnet5` (and to non-default values on Sonnet 5), which
+  is the call a new user writes first. `MessageRequest`'s doc comments say nothing (`temperature` is "Sampling
+  temperature (0–1)"). Unverified today: confirm against the reference or a live call. The fix is a doc comment on the
+  three properties and a README line, which break nothing; deprecating them now that `OutputConfig.effort` exists is
+  the second step. Client-side validation was rejected: it would put a model-capability table into a zero-dependency
+  package.
+- **A refusal is not distinguishable by name.** `StopReason` is open, so `refusal` decodes, but there are no constants
+  for `refusal`, `pause_turn`, `model_context_window_exceeded` or `schema_enforcement_failed`, and `MessageResponse` has
+  no `stopDetails`. A server-tool turn cannot be resumed without matching `pause_turn` by string.
+- **Server tools have no request type.** `Tool` models custom tools; `web_search`, `web_fetch` and `code_execution`
+  appear in `Sources/` only as capability flags on `ModelInfo`. `strict` tools, the schema-less client tools (memory,
+  bash, text editor), `mcp_servers` with `mcp_toolset`, `container.skills` and `task_budget` are in the same state.
+  One decision gates them: how to represent an Anthropic-defined tool next to `Tool`. `ContentBlockParam` is an enum
+  with positional cases, so a new case breaks exhaustive `switch`es; settle that with the `cache_control`-on-blocks
+  entry below before building any of these.
+- **`speed: "fast"` and `citations` on request content** were listed as narrower; not checked since.
+
 ## Skill version create and delete are untested against the real API
 
 **Today:** `versions.create` and `delete` (2026-10-09) are proven against the documented bodies
